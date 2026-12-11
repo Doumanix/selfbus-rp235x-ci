@@ -172,6 +172,41 @@ class RamChecks(Files):
             lpc_check.read_ram_baseline(path)
 
 
+class CacheChecks(Files):
+    def cache(self, *entries):
+        gcc = os.path.join(self.dir, 'tc', 'bin', 'arm-none-eabi-gcc' + lpc_check.EXE)
+        return '\n'.join(['CMAKE_C_COMPILER:FILEPATH=' + gcc] + list(entries)) + '\n'
+
+    def check(self, text, need_repo=True, sblib_path=False):
+        src = os.path.join(self.dir, 'apps', 'out8')
+        lib = os.path.join(self.dir, 'lib')
+        lpc_check.check_cache_text('t', text, os.path.join(self.dir, 'tc'), lib, src, need_repo, sblib_path)
+
+    def test_repo_entry_missing(self):
+        with self.assertRaises(lpc_check.CheckError):
+            self.check(self.cache())
+        self.check(self.cache(), need_repo=False)
+
+    def test_repo_relative_resolved_against_source(self):
+        self.check(self.cache('SB_PATH_TO_SBLIB_REPO:PATH=../../lib'))
+        with self.assertRaises(lpc_check.CheckError):
+            self.check(self.cache('SB_PATH_TO_SBLIB_REPO:PATH=../lib'))
+        with self.assertRaises(lpc_check.CheckError):
+            self.check(self.cache('SB_PATH_TO_SBLIB_REPO:PATH=../lib'), need_repo=False)
+
+    def test_sblib_path(self):
+        ok = 'SBLIB_PATH:PATH=' + os.path.join(self.dir, 'lib', 'sblib')
+        self.check(self.cache(ok), need_repo=False, sblib_path=True)
+        with self.assertRaises(lpc_check.CheckError):
+            self.check(self.cache('SBLIB_PATH:PATH=' + os.path.join(self.dir, 'other', 'sblib')), need_repo=False, sblib_path=True)
+        with self.assertRaises(lpc_check.CheckError):
+            self.check(self.cache(), need_repo=False, sblib_path=True)
+
+    def test_compiler(self):
+        with self.assertRaises(lpc_check.CheckError):
+            self.check('CMAKE_C_COMPILER:FILEPATH=/usr/bin/gcc\nSB_PATH_TO_SBLIB_REPO:PATH=' + os.path.join(self.dir, 'lib') + '\n')
+
+
 class Pointer(Files):
     def entry(self, name):
         return {'file': name, 'date': '2026-01-01', 'reason': 'r', 'previous': None}

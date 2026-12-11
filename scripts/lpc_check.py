@@ -379,20 +379,43 @@ class Builder:
                 tail = f.read().splitlines()[-15:]
             raise CheckError('%s failed (exit %d), log %s:\n%s' % (name, rc, log, '\n'.join(tail)))
 
-    def check_cache(self, name, cache, lib):
-        """The build must use the given toolchain and library (CMakeCache.txt)."""
+    def check_cache(self, name, cache, lib, src, need_repo, sblib_path=False):
+        """The build must use the given toolchain and library (CMakeCache.txt), see check_cache_text."""
         try:
             with open(cache, encoding='utf-8', errors='replace') as f:
                 text = f.read()
         except OSError as e:
             raise CheckError('%s: %s' % (name, e))
-        m = re.search(r'^CMAKE_C_COMPILER:[A-Z]+=(.+)$', text, re.M)
-        want = os.path.join(self.toolchain, 'bin', 'arm-none-eabi-gcc' + EXE)
-        if not m or not same_file(m.group(1).strip(), want):
-            raise CheckError('%s: compiler %s, expected %s' % (name, m.group(1).strip() if m else '-', want))
-        m = re.search(r'^SB_PATH_TO_SBLIB_REPO:[A-Z]+=(.+)$', text, re.M)
-        if m and not same_file(m.group(1).strip(), lib):
-            raise CheckError('%s: library %s, expected %s' % (name, m.group(1).strip(), lib))
+        check_cache_text(name, text, self.toolchain, lib, src, need_repo, sblib_path)
+
+
+def cache_path(text, variable, src):
+    """Value of a path entry of CMakeCache.txt, a relative one resolved against the source folder src; None without the entry."""
+    m = re.search(r'^%s:[A-Z]+=(.*)$' % re.escape(variable), text, re.M)
+    if not m or not m.group(1).strip():
+        return None
+    value = m.group(1).strip()
+    if not os.path.isabs(value):
+        value = os.path.join(src, value)
+    return os.path.normpath(value)
+
+
+def check_cache_text(name, text, toolchain, lib, src, need_repo, sblib_path=False):
+    """Compiler = <toolchain>/bin/arm-none-eabi-gcc; SB_PATH_TO_SBLIB_REPO = lib (missing: error if need_repo, else not checked);
+    with sblib_path also SBLIB_PATH = <lib>/sblib. Raises CheckError."""
+    m = re.search(r'^CMAKE_C_COMPILER:[A-Z]+=(.+)$', text, re.M)
+    want = os.path.join(toolchain, 'bin', 'arm-none-eabi-gcc' + EXE)
+    if not m or not same_file(m.group(1).strip(), want):
+        raise CheckError('%s: compiler %s, expected %s' % (name, m.group(1).strip() if m else '-', want))
+    repo = cache_path(text, 'SB_PATH_TO_SBLIB_REPO', src)
+    if repo is None and need_repo:
+        raise CheckError('%s: no SB_PATH_TO_SBLIB_REPO in CMakeCache.txt, expected %s' % (name, lib))
+    if repo is not None and not same_file(repo, lib):
+        raise CheckError('%s: library %s, expected %s' % (name, repo, lib))
+    if sblib_path:
+        path = cache_path(text, 'SBLIB_PATH', src)
+        if path is None or not same_file(path, os.path.join(lib, 'sblib')):
+            raise CheckError('%s: SBLIB_PATH %s, expected %s' % (name, path or '-', os.path.join(lib, 'sblib')))
 
 
 def same_file(a, b):
@@ -416,7 +439,7 @@ def build_out8(b, apps, lib, preset):
     build_dir = os.path.join(src, 'cmake-build', preset)
     b.run('out8-configure', src, ['--preset', preset, '-DCMAKE_TOOLCHAIN_FILE=' + b.toolchain_file])
     b.run('out8-build', src, ['--workflow', '--preset', 'build-%s-all' % preset])
-    b.check_cache('out8', os.path.join(build_dir, 'CMakeCache.txt'), lib)
+    b.check_cache('out8', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, True)
     bins, axfs = {}, []
     for root, _dirs, files in os.walk(build_dir):
         for f in sorted(files):
@@ -438,7 +461,7 @@ def build_ft12(b, apps, lib, build_dir):
                                   '-DSBLIB_PATH=' + os.path.join(lib, 'sblib').replace('\\', '/'),
                                   '-DSBLPC_DIR=' + os.path.join(lib, 'vendor', 'CMSIS_CORE_LPC11xx').replace('\\', '/')])
     b.run('ft12-build', src, ['--build', build_dir, '--config', 'Release'])
-    b.check_cache('ft12', os.path.join(build_dir, 'CMakeCache.txt'), lib)
+    b.check_cache('ft12', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, False, True)
     return os.path.join(build_dir, 'Release', 'ft12_arm.bin'), os.path.join(build_dir, 'Release', 'ft12_arm')
 
 
@@ -446,7 +469,7 @@ def build_firmware_updater(b, lib, name):
     src = os.path.join(lib, 'firmware_updater', name)
     b.run(name + '-configure', src, ['--preset', 'arm', '-DCMAKE_TOOLCHAIN_FILE=' + b.toolchain_file])
     b.run(name + '-build', src, ['--build', '--preset', 'release-arm'])
-    b.check_cache(name, os.path.join(src, 'cmake-build', 'arm', 'CMakeCache.txt'), lib)
+    b.check_cache(name, os.path.join(src, 'cmake-build', 'arm', 'CMakeCache.txt'), lib, src, False)
     return os.path.join(src, 'cmake-build', 'arm', 'Release', name + '_arm.bin')
 
 
