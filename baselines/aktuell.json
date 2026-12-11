@@ -1,0 +1,35 @@
+{
+ "format": "lpc-check-pointer/1",
+ "baselines": {
+  "out8": {
+   "file": "out8-lpc-20261211-rev-r3-h1.sha256",
+   "date": "2026-12-11",
+   "reason": "The user EEPROM sector is read into the mirror in its constructor only (readUserEeprom() removed); all 24 out8 images change (Debug -48 B, Release same size), ft12 and RAM unchanged.",
+   "previous": "out8-lpc-20261209-lib-mindestlaenge.sha256"
+  },
+  "ft12": {
+   "file": "ft12-lpc-20261210-lf-e7.sha256",
+   "date": "2026-12-10",
+   "reason": "A REQ_STATUS is answered only with the status frame, without E5 (KNX 03_06_02 6.4.5.4); the image grows by 20 B, RAM unchanged.",
+   "previous": "ft12-lpc-20261210-lf-emi.sha256"
+  },
+  "bootloader": {
+   "file": "bootloader-lpc-20261211-c8035c8f.sha256",
+   "date": "2026-12-11",
+   "reason": "First hash check of the bootloader in CI, built from library c8035c8f with preset arm, build preset release-arm. The same build reproduces the previous list at library cc7de04e; the library changed the bootloader since then.",
+   "previous": "bootloader-lpc-20261123-bl-seitenrest-ff.sha256"
+  },
+  "bootloaderupdater": {
+   "file": "bootloader-lpc-20261211-c8035c8f.sha256",
+   "date": "2026-12-11",
+   "reason": "Same list as the bootloader (both images in one file).",
+   "previous": "bootloader-lpc-20261123-bl-seitenrest-ff.sha256"
+  },
+  "ram": {
+   "file": "ram-lpc-20261210-lf-emi.json",
+   "date": "2026-12-10",
+   "reason": "The ft12 EMI image takes over the corrections of the FT1.2 link layer, ft12 data and bss +4 B each; out8 unchanged.",
+   "previous": "ram-lpc-20261206-masterreset-kanal.json"
+  }
+ }
+}
