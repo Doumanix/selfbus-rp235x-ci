@@ -8,10 +8,10 @@
    "previous": "out8-lpc-20261209-lib-mindestlaenge.sha256"
   },
   "ft12": {
-   "file": "ft12-lpc-20261210-lf-e7.sha256",
-   "date": "2026-12-10",
-   "reason": "A REQ_STATUS is answered only with the status frame, without E5 (KNX 03_06_02 6.4.5.4); the image grows by 20 B, RAM unchanged.",
-   "previous": "ft12-lpc-20261210-lf-emi.sha256"
+   "file": "ft12-lpc-20261212-serial-write.sha256",
+   "date": "2026-12-12",
+   "reason": "Serial::write(data, count) starts the idle transmitter before waiting for buffer space and always after the loop; only Serial::write grows, the image by 24 B, RAM, out8 and bootloader unchanged.",
+   "previous": "ft12-lpc-20261210-lf-e7.sha256"
   },
   "bootloader": {
    "file": "bootloader-lpc-20261211-c8035c8f.sha256",
