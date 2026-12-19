@@ -8,10 +8,10 @@
    "previous": "out8-lpc-20261211-rev-r3-h1.sha256"
   },
   "ft12": {
-   "file": "ft12-lpc-20261212-serial-write.sha256",
-   "date": "2026-12-12",
-   "reason": "Serial::write(data, count) starts the idle transmitter before waiting for buffer space and always after the loop; only Serial::write grows, the image by 24 B, RAM, out8 and bootloader unchanged.",
-   "previous": "ft12-lpc-20261210-lf-e7.sha256"
+   "file": "ft12-lpc-20261217-repeatflag.sha256",
+   "date": "2026-12-17",
+   "reason": "Repeat flag set on every new transmission; same code as out8 Release (+8 B), RAM unchanged.",
+   "previous": "ft12-lpc-20261212-serial-write.sha256"
   },
   "bootloader": {
    "file": "bootloader-lpc-20261211-c8035c8f.sha256",

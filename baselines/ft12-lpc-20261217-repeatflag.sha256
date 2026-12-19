@@ -1,0 +1,4 @@
+# ft12 (LPC1115, misc/ft12): Release image, SHA-256. Entry ft12 of baselines/aktuell.json from 2026-12-17.
+# Built 2026-12-17 with Arm GNU Toolchain 14.2.rel1 (toolchain file arm-none-eabi.cmake, Ninja Multi-Config, config Release), software-arm-lib ed1201a73de1ddc45bf3a9f905d8901cdeba0925, software-arm-incubation 90e1edad86251cde785223233572878c11a8ba59.
+# Reason: Bus::sendTelegram() sets the repeat flag on every new transmission; same 4 Thumb instructions as in out8 Release (+8 B), RAM unchanged.
+a8efd6e29c76bfe90b79fb3af2159bdaf93c3bcc83fc3df0f2fa37eb65be4b0f  Release_ft12_arm.bin
