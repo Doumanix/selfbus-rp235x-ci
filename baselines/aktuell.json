@@ -26,10 +26,10 @@
    "previous": "bootloader-lpc-20261211-c8035c8f.sha256"
   },
   "ram": {
-   "file": "ram-lpc-20261210-lf-emi.json",
-   "date": "2026-12-10",
-   "reason": "The ft12 EMI image takes over the corrections of the FT1.2 link layer, ft12 data and bss +4 B each; out8 unchanged.",
-   "previous": "ram-lpc-20261206-masterreset-kanal.json"
+   "file": "ram-lpc-20261216-busvoltage-return.json",
+   "date": "2026-12-16",
+   "reason": "Bus voltage return state and generation counter in the 12 out8 BUSFAIL variants: data +8 B, bss +16..+24 B, app heap -24..-32 B; other out8 images and ft12 unchanged.",
+   "previous": "ram-lpc-20261210-lf-emi.json"
   }
  }
 }
