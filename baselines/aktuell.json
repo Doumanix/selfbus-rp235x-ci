@@ -14,16 +14,16 @@
    "previous": "ft12-lpc-20261212-serial-write.sha256"
   },
   "bootloader": {
-   "file": "bootloader-lpc-20261211-c8035c8f.sha256",
-   "date": "2026-12-11",
-   "reason": "First hash check of the bootloader in CI, built from library c8035c8f with preset arm, build preset release-arm. The same build reproduces the previous list at library cc7de04e; the library changed the bootloader since then.",
-   "previous": "bootloader-lpc-20261123-bl-seitenrest-ff.sha256"
+   "file": "bootloader-lpc-20261217-repeatflag.sha256",
+   "date": "2026-12-17",
+   "reason": "Repeat flag set on every new transmission; the bootloader links bus.cpp, Release 11 916 of 12 288 B, built from library ed1201a7.",
+   "previous": "bootloader-lpc-20261211-c8035c8f.sha256"
   },
   "bootloaderupdater": {
-   "file": "bootloader-lpc-20261211-c8035c8f.sha256",
-   "date": "2026-12-11",
+   "file": "bootloader-lpc-20261217-repeatflag.sha256",
+   "date": "2026-12-17",
    "reason": "Same list as the bootloader (both images in one file).",
-   "previous": "bootloader-lpc-20261123-bl-seitenrest-ff.sha256"
+   "previous": "bootloader-lpc-20261211-c8035c8f.sha256"
   },
   "ram": {
    "file": "ram-lpc-20261210-lf-emi.json",

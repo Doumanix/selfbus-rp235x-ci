@@ -1,0 +1,5 @@
+# bootloader and bootloaderupdater (LPC1115): Release images, SHA-256. Entries bootloader and bootloaderupdater of baselines/aktuell.json from 2026-12-17.
+# Built 2026-12-17 with Arm GNU Toolchain 14.2.rel1 (preset arm, Release), software-arm-lib ed1201a73de1ddc45bf3a9f905d8901cdeba0925.
+# Reason: Bus::sendTelegram() sets the repeat flag on every new transmission; the bootloader links bus.cpp, Release 11 916 of 12 288 B.
+e4ba17e3c98c3636f78a52f9b2c1b9af4d2556705aa734bddc3d98eb937a3c54  Release_bootloader_arm.bin
+db8ff4a6198c8081d05014710f3dd8bf1beca1138d91366f0c228d63e869dbf5  Release_bootloaderupdater_arm.bin
