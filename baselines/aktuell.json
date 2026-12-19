@@ -2,10 +2,10 @@
  "format": "lpc-check-pointer/1",
  "baselines": {
   "out8": {
-   "file": "out8-lpc-20261211-rev-r3-h1.sha256",
-   "date": "2026-12-11",
-   "reason": "The user EEPROM sector is read into the mirror in its constructor only (readUserEeprom() removed); all 24 out8 images change (Debug -48 B, Release same size), ft12 and RAM unchanged.",
-   "previous": "out8-lpc-20261209-lib-mindestlaenge.sha256"
+   "file": "out8-lpc-20261218-apci-mask.sha256",
+   "date": "2026-12-18",
+   "reason": "setApciCommand() masks the additional data to 6 bit. All 24 images change: Debug +8 B (largest 57 648 B), Release +4 B; ft12, bootloader, RAM unchanged.",
+   "previous": "out8-lpc-20261211-rev-r3-h1.sha256"
   },
   "ft12": {
    "file": "ft12-lpc-20261212-serial-write.sha256",
