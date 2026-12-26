@@ -2,10 +2,10 @@
  "format": "lpc-check-pointer/1",
  "baselines": {
   "out8": {
-   "file": "out8-lpc-20261220-group-object-value.sha256",
-   "date": "2026-12-20",
-   "reason": "objectRead(), _objectWriteBytes() and sendGroupWriteTelegram() check the value pointer of group objects. All 24 images change: Debug +28 B, Release +12 B (largest 57 676 of 60 928 B); ft12, bootloader, RAM unchanged.",
-   "previous": "out8-lpc-20261219-start-feedback.sha256"
+   "file": "out8-lpc-20261226-bus-stopped-until-begin.sha256",
+   "date": "2026-12-26",
+   "reason": "Bus is stopped until begin(), pause() returns early (library issue 110). All 24 images change: Debug +8 B (largest 57 684 of 60 928 B, 94.7 %), Release +8..+12 B; RAM unchanged.",
+   "previous": "out8-lpc-20261220-group-object-value.sha256"
   },
   "ft12": {
    "file": "ft12-lpc-20261217-repeatflag.sha256",
