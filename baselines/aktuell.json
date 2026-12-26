@@ -14,16 +14,16 @@
    "previous": "ft12-lpc-20261217-repeatflag.sha256"
   },
   "bootloader": {
-   "file": "bootloader-lpc-20261217-repeatflag.sha256",
-   "date": "2026-12-17",
-   "reason": "Repeat flag set on every new transmission; the bootloader links bus.cpp, Release 11 916 of 12 288 B, built from library ed1201a7.",
-   "previous": "bootloader-lpc-20261211-c8035c8f.sha256"
+   "file": "bootloader-lpc-20261226-bus-stopped-until-begin.sha256",
+   "date": "2026-12-26",
+   "reason": "Bus is stopped until begin() (library issue 110); bootloader links bus.cpp, Release 11 928 of 12 032 B (+12 B, 104 B left; limit 0x2F00 of bootloader_combined.ld).",
+   "previous": "bootloader-lpc-20261217-repeatflag.sha256"
   },
   "bootloaderupdater": {
-   "file": "bootloader-lpc-20261217-repeatflag.sha256",
-   "date": "2026-12-17",
+   "file": "bootloader-lpc-20261226-bus-stopped-until-begin.sha256",
+   "date": "2026-12-26",
    "reason": "Same list as the bootloader (both images in one file).",
-   "previous": "bootloader-lpc-20261211-c8035c8f.sha256"
+   "previous": "bootloader-lpc-20261217-repeatflag.sha256"
   },
   "ram": {
    "file": "ram-lpc-20261216-busvoltage-return.json",

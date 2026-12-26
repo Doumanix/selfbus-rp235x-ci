@@ -1,0 +1,5 @@
+# bootloader and bootloaderupdater (LPC1115): Release images, SHA-256. Entries bootloader and bootloaderupdater of baselines/aktuell.json from 2026-12-26.
+# Built 2026-12-26 with Arm GNU Toolchain 14.2.rel1 (preset arm, Release), software-arm-lib 591b3eecb9f4a62e039084f29badf2b267cdd9e6.
+# Reason: the bus is stopped until begin() (library issue 110); the bootloader links bus.cpp, Release 11 928 of 12 032 B (+12 B, 104 B left; limit 0x2F00 of bootloader_combined.ld) (before: bootloader-lpc-20261217-repeatflag.sha256).
+6312e8e37a03993e2b2fb1f61f0adac98f64d9e4c1dd22d26125d5c128fda0c5  Release_bootloader_arm.bin
+2e1c414d92273aededac8c92d385695dcf2bb28df8f5f3eeb603904f3cfb3388  Release_bootloaderupdater_arm.bin
