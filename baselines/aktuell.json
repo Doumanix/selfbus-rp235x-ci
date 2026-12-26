@@ -8,10 +8,10 @@
    "previous": "out8-lpc-20261220-group-object-value.sha256"
   },
   "ft12": {
-   "file": "ft12-lpc-20261217-repeatflag.sha256",
-   "date": "2026-12-17",
-   "reason": "Repeat flag set on every new transmission; same code as out8 Release (+8 B), RAM unchanged.",
-   "previous": "ft12-lpc-20261212-serial-write.sha256"
+   "file": "ft12-lpc-20261226-bus-stopped-until-begin.sha256",
+   "date": "2026-12-26",
+   "reason": "Bus is stopped until begin() (library issue 110); 12 744 of 61 440 B (+20 B), RAM unchanged.",
+   "previous": "ft12-lpc-20261217-repeatflag.sha256"
   },
   "bootloader": {
    "file": "bootloader-lpc-20261217-repeatflag.sha256",
