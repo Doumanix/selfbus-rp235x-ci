@@ -36,7 +36,9 @@ In einem Workflow: Apps, Lib und dieses Repo auschecken, dann `.github/actions/s
 
 `baselines/aktuell.json` zeigt je Gruppe (out8, ft12, bootloader, bootloaderupdater, ram, out-cs) auf eine Datei in
 `baselines/`, mit Datum, Grund und Vorgänger (`null` beim ersten Eintrag). Die Gruppe out-cs ist freiwillig: Fehlt ihr Eintrag,
-wird out-cs nicht gebaut und die Ausgabe zeigt `out-cs: skipped (no baseline)`; mit Eintrag ist sie Pflicht. Hash-Listen haben je Zeile nur `<sha256>  <Dateiname>`. `--baseline-<gruppe> <datei>`
+wird out-cs nicht gebaut und die Ausgabe zeigt `out-cs: skipped (no baseline)`; mit Eintrag ist sie Pflicht. Im
+`CMakeCache.txt` von out-cs müssen auch `SBLIB_PATH` und `SBLPC_DIR` zur übergebenen Lib gehören, weil ein früher gesetzter Wert
+einen neuen `SB_PATH_TO_SBLIB_REPO` überdauert. Hash-Listen haben je Zeile nur `<sha256>  <Dateiname>`. `--baseline-<gruppe> <datei>`
 übersteuert den Zeiger für einen Lauf, `--pointer` nimmt einen anderen Zeiger.
 
 **Baseline-Wechsel:** nur wenn eine Änderung ein LPC-Image gewollt ändert. Die Maintainer dieses Repos legen die neue Datei
@@ -92,7 +94,9 @@ In a workflow: check out apps, lib and this repository, then `.github/actions/se
 
 `baselines/aktuell.json` points per group (out8, ft12, bootloader, bootloaderupdater, ram, out-cs) to one file in
 `baselines/`, with date, reason and predecessor (`null` for a first entry). The group out-cs is optional: without its entry
-out-cs is not built and the output shows `out-cs: skipped (no baseline)`; with an entry it is mandatory. Hash lists hold only `<sha256>  <file name>` per line. `--baseline-<group> <file>`
+out-cs is not built and the output shows `out-cs: skipped (no baseline)`; with an entry it is mandatory. In the
+`CMakeCache.txt` of out-cs, `SBLIB_PATH` and `SBLPC_DIR` must also belong to the given library, because a value set earlier
+outlives a new `SB_PATH_TO_SBLIB_REPO`. Hash lists hold only `<sha256>  <file name>` per line. `--baseline-<group> <file>`
 overrides the pointer for one run, `--pointer` takes another pointer.
 
 **Changing the baseline:** only when a change alters an LPC image on purpose. The maintainers of this repository add the
