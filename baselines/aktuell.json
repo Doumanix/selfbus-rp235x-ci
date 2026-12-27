@@ -26,10 +26,16 @@
    "previous": "bootloader-lpc-20261217-repeatflag.sha256"
   },
   "ram": {
-   "file": "ram-lpc-20261216-busvoltage-return.json",
-   "date": "2026-12-16",
-   "reason": "Bus voltage return state and generation counter in the 12 out8 BUSFAIL variants: data +8 B, bss +16..+24 B, app heap -24..-32 B; other out8 images and ft12 unchanged.",
-   "previous": "ram-lpc-20261210-lf-emi.json"
+   "file": "ram-lpc-20261227-out-cs.json",
+   "date": "2026-12-27",
+   "reason": "Adds the 12 out-cs-bim112 images (first baseline); out8 and ft12 unchanged.",
+   "previous": "ram-lpc-20261216-busvoltage-return.json"
+  },
+  "out-cs": {
+   "file": "out-cs-lpc-20261227-first.sha256",
+   "date": "2026-12-27",
+   "reason": "First baseline: 12 images (2Ch, 2Ch_wo_CS, 6Ch, 8Ch_wo_CS; Debug, Release, Release Flashstart 0x3000). At Flashstart 0x3000 6Ch (out6-cs) uses 43 316 of 47 616 B (91.0 %, flash end 0xEA00) and 8Ch_wo_CS (out8 energy storage) 36 244 of 47 616 B (76.1 %); static RAM 2 088 / 2 168 B, app heap 3 812 / 3 732 B.",
+   "previous": null
   }
  }
 }
