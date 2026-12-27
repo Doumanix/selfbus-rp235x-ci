@@ -5,10 +5,14 @@ Usage: python3 -I -B scripts/lpc_check.py --apps <dir> --lib <dir> --arm-toolcha
 Builds with the Arm GNU Toolchain (<dir>/bin/arm-none-eabi-gcc), cmake and ninja from the PATH:
   out8      apps/actuators/outputs/out8-bcu1, configure preset --preset (default arm), workflow build-<preset>-all;
             all BINs below cmake-build/<preset> = the out8 list (missing, extra or different image = red)
+  out-cs    apps/actuators/outputs/out-cs-bim112, preset arm with library, toolchain file and build folder given
+            explicitly, workflow build-arm-all; all 12 BINs = the out-cs list (missing, extra or different image = red).
+            Without a baseline (pointer without entry out-cs, no --baseline-out-cs) the group is not built and the
+            output says "out-cs: skipped (no baseline)"; with a baseline it is mandatory.
   ft12      apps/misc/ft12, Ninja Multi-Config, Release; hash and LPC vector checksum 0
   bootloader, bootloaderupdater   lib/firmware_updater/<name>, preset arm, build preset release-arm; hash
-  ram       .data/.bss/.noinit and the linker symbols of all out8 ELFs and ft12 against the RAM baseline
-  size      Markdown size report of out8 (report only, no verdict)
+  ram       .data/.bss/.noinit and the linker symbols of all out8 and out-cs ELFs and ft12 against the RAM baseline
+  size      Markdown size report of out-cs and out8 (report only, no verdict); limit = flash region of the .map of each image
 Baseline: the pointer baselines/aktuell.json (--pointer) names one file per image group; --baseline-<group> overrides it.
 Output: one line per check (PASS/FAIL), details indented, last line LPC_CHECK_PASS or LPC_CHECK_FAILED.
 Exit code: 0 pass, 1 failed, 2 wrong call. --summary <file> appends Markdown (for $GITHUB_STEP_SUMMARY),
@@ -29,8 +33,11 @@ import time
 POINTER_FORMAT = 'lpc-check-pointer/1'
 RAM_FORMAT = 'lpc-ram-baseline/1'
 GROUPS = ('out8', 'ft12', 'bootloader', 'bootloaderupdater', 'ram')
+# Groups that a pointer may leave out (older pointers stay readable); with an entry or --baseline-<group> they are mandatory
+OPTIONAL_GROUPS = ('out-cs',)
+ALL_GROUPS = GROUPS + OPTIONAL_GROUPS
 HASH_LINE = re.compile(r'^([0-9a-f]{64})\s+(\S+)$')
-FLASH_END = 0xF000
+MAP_REGION = re.compile(r'^(\S+)\s+0x([0-9a-fA-F]+)\s+0x([0-9a-fA-F]+)(?:\s+(\S+))?\s*$')
 SECTIONS = (('data', '.data'), ('bss', '.bss'), ('noinit', '.noinit'))
 SYMBOLS = (('ram_start', '__base_RamLoc8'), ('ram_end', '__top_RamLoc8'), ('heap_base', '__HeapBase'),
            ('stack_limit', '__StackLimit'), ('stack_top', '__StackTop'), ('stack_size', '__StackSize'))
@@ -57,10 +64,21 @@ class Result:
         return out
 
 
+class Skipped(Result):
+    """An optional group without baseline: no verdict of its own, but a visible line "<group>: skipped (no baseline)"."""
+
+    def __init__(self, name):
+        Result.__init__(self, name, True, 'skipped (no baseline)')
+
+    def text(self):
+        return ['%s: %s' % (self.name, self.line)]
+
+
 # ---------------------------------------------------------------- baseline files
 
 def read_pointer(path):
-    """Pointer file -> {group: absolute path of the baseline file}. Raises CheckError if it is not usable."""
+    """Pointer file -> {group: absolute path of the baseline file}; a group of OPTIONAL_GROUPS without entry is left out.
+    Raises CheckError if it is not usable."""
     try:
         with open(path, encoding='utf-8') as f:
             doc = json.load(f)
@@ -73,7 +91,9 @@ def read_pointer(path):
         raise CheckError('pointer %s: no object "baselines"' % path)
     base = os.path.dirname(os.path.abspath(path))
     files = {}
-    for group in GROUPS:
+    for group in ALL_GROUPS:
+        if group in OPTIONAL_GROUPS and group not in entries:
+            continue
         entry = entries.get(group)
         name = entry.get('file') if isinstance(entry, dict) else None
         if not isinstance(name, str) or not name or os.path.basename(name) != name:
@@ -332,8 +352,31 @@ def ram_values(path):
     return v, None
 
 
+def flash_region(map_file):
+    """(origin, length) of the flash region the linker used: first executable, not writable region of "Memory
+    Configuration" in the linker map; None without map or region."""
+    try:
+        with open(map_file, encoding='utf-8', errors='replace') as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return None
+    if 'Memory Configuration' not in lines:
+        return None
+    for line in lines[lines.index('Memory Configuration') + 1:]:
+        if line.startswith('Linker script and memory map'):
+            break
+        m = MAP_REGION.match(line.strip())
+        if not m or m.group(1) == 'Name' or m.group(1).startswith('*'):
+            continue
+        attributes = (m.group(4) or '').lower()
+        if 'x' in attributes and 'w' not in attributes:
+            return int(m.group(2), 16), int(m.group(3), 16)
+    return None
+
+
 def size_report(axfs):
-    """Markdown size report of the out8 ELFs: sections, flash used against the limit, vector checksum (report only)."""
+    """Markdown size report of LPC ELFs: sections, flash used against the limit, vector checksum (report only).
+    Limit = length of the flash region in the .map next to the ELF (what the linker used), not a fixed address."""
     rows = ['| Config | Variant | .text | .data | .bss | Flash used | Limit | % | Vector checksum |',
             '|---|---|---:|---:|---:|---:|---:|---:|---|']
     for axf in axfs:
@@ -343,8 +386,11 @@ def size_report(axfs):
             rows.append('| %s | %s | not readable: %s | | | | | | |' % (os.path.basename(os.path.dirname(axf)), os.path.basename(axf), e))
             continue
         name = os.path.splitext(os.path.basename(axf))[0]
-        m = re.search(r'Flashstart_(0x[0-9a-fA-F]+)', name)
-        limit = FLASH_END - (int(m.group(1), 16) if m else 0)
+        region = flash_region(os.path.splitext(axf)[0] + '.map')
+        if region is None:
+            rows.append('| %s | %s | no flash region in the .map | | | | | | |' % (os.path.basename(os.path.dirname(axf)), name))
+            continue
+        limit = region[1]
         text, dat, bss = sec.get('.text', 0), sec.get('.data', 0), sec.get('.bss', 0)
         binf = os.path.splitext(axf)[0] + '.bin'
         vec = '-'
@@ -379,14 +425,17 @@ class Builder:
                 tail = f.read().splitlines()[-15:]
             raise CheckError('%s failed (exit %d), log %s:\n%s' % (name, rc, log, '\n'.join(tail)))
 
-    def check_cache(self, name, cache, lib, src, need_repo, sblib_path=False):
-        """The build must use the given toolchain and library (CMakeCache.txt), see check_cache_text."""
+    def check_cache(self, name, cache, lib, src, need_repo, sblib_path=False, toolchain_file=None):
+        """The build must use the given toolchain and library (CMakeCache.txt), see check_cache_text. With toolchain_file
+        also the toolchain file and the build folder (the folder of CMakeCache.txt)."""
         try:
             with open(cache, encoding='utf-8', errors='replace') as f:
                 text = f.read()
         except OSError as e:
             raise CheckError('%s: %s' % (name, e))
         check_cache_text(name, text, self.toolchain, lib, src, need_repo, sblib_path)
+        if toolchain_file:
+            check_cache_build(name, text, toolchain_file, os.path.dirname(cache), src)
 
 
 def cache_path(text, variable, src):
@@ -418,6 +467,17 @@ def check_cache_text(name, text, toolchain, lib, src, need_repo, sblib_path=Fals
             raise CheckError('%s: SBLIB_PATH %s, expected %s' % (name, path or '-', os.path.join(lib, 'sblib')))
 
 
+def check_cache_build(name, text, toolchain_file, build_dir, src):
+    """CMAKE_TOOLCHAIN_FILE = toolchain_file and CMAKE_CACHEFILE_DIR = build_dir (a cache copied from or written for another
+    folder is refused). Raises CheckError."""
+    tc = cache_path(text, 'CMAKE_TOOLCHAIN_FILE', src)
+    if tc is None or not same_file(tc, toolchain_file):
+        raise CheckError('%s: toolchain file %s, expected %s' % (name, tc or '-', toolchain_file))
+    cache_dir = cache_path(text, 'CMAKE_CACHEFILE_DIR', src)
+    if cache_dir is None or not same_file(cache_dir, build_dir):
+        raise CheckError('%s: build folder %s in CMakeCache.txt, expected %s' % (name, cache_dir or '-', build_dir))
+
+
 def same_file(a, b):
     try:
         return os.path.samefile(a, b)
@@ -440,6 +500,11 @@ def build_out8(b, apps, lib, preset):
     b.run('out8-configure', src, ['--preset', preset, '-DCMAKE_TOOLCHAIN_FILE=' + b.toolchain_file])
     b.run('out8-build', src, ['--workflow', '--preset', 'build-%s-all' % preset])
     b.check_cache('out8', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, True)
+    return collect_images('out8', build_dir)
+
+
+def collect_images(name, build_dir):
+    """All .bin (key <config>_<file>) and .axf below build_dir. Raises CheckError on a duplicate key."""
     bins, axfs = {}, []
     for root, _dirs, files in os.walk(build_dir):
         for f in sorted(files):
@@ -447,11 +512,24 @@ def build_out8(b, apps, lib, preset):
             if f.endswith('.bin'):
                 key = os.path.relpath(full, build_dir).replace('\\', '_').replace('/', '_')
                 if key in bins:
-                    raise CheckError('out8: image name %s twice' % key)
+                    raise CheckError('%s: image name %s twice' % (name, key))
                 bins[key] = full
             elif f.endswith('.axf'):
                 axfs.append(full)
     return bins, sorted(axfs)
+
+
+def build_out_cs(b, apps, lib):
+    """out-cs-bim112: preset arm with library, toolchain file and build folder on the command line, so that an old cache
+    cannot keep another library; workflow build-arm-all (12 images); the cache must name all three."""
+    src = os.path.join(apps, 'actuators', 'outputs', 'out-cs-bim112')
+    build_dir = os.path.join(src, 'cmake-build', 'arm')
+    b.run('out-cs-configure', src, ['--preset', 'arm', '-B', build_dir, '-DCMAKE_TOOLCHAIN_FILE=' + b.toolchain_file,
+                                    '-DSB_PATH_TO_SBLIB_REPO=' + lib.replace('\\', '/')])
+    b.check_cache('out-cs', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, True, False, b.toolchain_file)
+    b.run('out-cs-build', src, ['--workflow', '--preset', 'build-arm-all'])
+    b.check_cache('out-cs', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, True, False, b.toolchain_file)
+    return collect_images('out-cs', build_dir)
 
 
 def build_ft12(b, apps, lib, build_dir):
@@ -478,7 +556,8 @@ def build_firmware_updater(b, lib, name):
 def parse_args(argv):
     ap = argparse.ArgumentParser(
         prog='lpc_check.py', formatter_class=argparse.RawDescriptionHelpFormatter,
-        description='Build the LPC1115 images (out8-bcu1, ft12, bootloader, bootloaderupdater) and compare them with the baseline.',
+        description='Build the LPC1115 images (out8-bcu1, out-cs-bim112, ft12, bootloader, bootloaderupdater) and compare them '
+                    'with the baseline.',
         epilog='Exit 0 = LPC_CHECK_PASS, 1 = LPC_CHECK_FAILED, 2 = wrong call. cmake (3.28+) and ninja come from the PATH.')
     ap.add_argument('--apps', required=True, help='checkout of the applications (software-arm-incubation)')
     ap.add_argument('--lib', required=True, help='checkout of the library (software-arm-lib)')
@@ -487,22 +566,28 @@ def parse_args(argv):
     here = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument('--pointer', default=os.path.join(here, '..', 'baselines', 'aktuell.json'),
                     help='baseline pointer, default baselines/aktuell.json')
-    for group in GROUPS:
+    for group in ALL_GROUPS:
         ap.add_argument('--baseline-' + group, metavar='FILE', help='baseline file for %s instead of the pointer' % group)
     ap.add_argument('--work-dir', help='logs and the ft12 build, default <apps>/misc/ft12/cmake-build/lpc-check')
     ap.add_argument('--summary', metavar='FILE', help='append Markdown (e.g. $GITHUB_STEP_SUMMARY)')
-    ap.add_argument('--size-report', metavar='FILE', help='write the out8 size report (Markdown)')
+    ap.add_argument('--size-report', metavar='FILE', help='write the size report of out-cs and out8 (Markdown)')
     ap.add_argument('--write-hashes', metavar='FILE', help='write "<sha256>  <name>" of every built image')
     return ap.parse_args(argv)
 
 
 def resolve_baselines(a):
-    """{group: path}; the pointer is read only if a group has no --baseline-<group>."""
-    chosen = {g: getattr(a, 'baseline_' + g) for g in GROUPS}
+    """{group: path}; the pointer is read only if a group has no --baseline-<group>. A group of OPTIONAL_GROUPS without
+    entry in the pointer and without parameter is missing in the result (not built, reported as skipped)."""
+    chosen = {g: getattr(a, 'baseline_' + g.replace('-', '_')) for g in ALL_GROUPS}
     if all(chosen.values()):
         return {g: os.path.abspath(p) for g, p in chosen.items()}
     from_pointer = read_pointer(a.pointer)
-    return {g: os.path.abspath(chosen[g] or from_pointer[g]) for g in GROUPS}
+    out = {}
+    for g in ALL_GROUPS:
+        path = chosen[g] or from_pointer.get(g)
+        if path:
+            out[g] = os.path.abspath(path)
+    return out
 
 
 def check(name, func):
@@ -557,7 +642,7 @@ def main(argv=None):
 
     version = subprocess.run([gcc, '--version'], capture_output=True, text=True).stdout.splitlines()[:1]
     header = ['apps %s, lib %s, %s' % (git_head(apps), git_head(lib), version[0] if version else 'gcc ?'),
-              'baselines: ' + ', '.join('%s=%s' % (g, os.path.basename(files[g])) for g in GROUPS)]
+              'baselines: ' + ', '.join('%s=%s' % (g, os.path.basename(files[g]) if g in files else 'none') for g in ALL_GROUPS)]
     for line in header:
         print(line)
     os.makedirs(work, exist_ok=True)
@@ -565,15 +650,26 @@ def main(argv=None):
     b.toolchain_file = os.path.join(lib, 'cmake', 'toolchains', 'arm-none-eabi.cmake').replace('\\', '/')
     built = {}
     ram_images = []
-    size_rows = []
+    sizes = {}
 
     def do_out8():
         bins, axfs = build_out8(b, apps, lib, a.preset)
         built.update(bins)
         ram_images.extend(axfs)
-        size_rows.extend(size_report(axfs))
+        sizes['out8'] = size_report(axfs)
         return compare_set('out8', bins, baselines['out8'], os.path.basename(files['out8']))
     emit(check('out8', do_out8))
+
+    def do_out_cs():
+        bins, axfs = build_out_cs(b, apps, lib)
+        built.update(bins)
+        ram_images.extend(axfs)
+        sizes['out-cs'] = size_report(axfs)
+        return compare_set('out-cs', bins, baselines['out-cs'], os.path.basename(files['out-cs']))
+    if 'out-cs' in files:
+        emit(check('out-cs', do_out_cs))
+    else:
+        emit(Skipped('out-cs'))
 
     def do_ft12():
         binf, elf = build_ft12(b, apps, lib, os.path.join(work, 'ft12'))
@@ -611,14 +707,29 @@ def main(argv=None):
             for key in sorted(built):
                 if os.path.isfile(built[key]):
                     f.write('%s  %s\n' % (sha256(built[key]), key))
-    if a.size_report and size_rows:
+    size_md = size_sections(sizes)
+    if a.size_report and size_md:
         with open(a.size_report, 'w', encoding='utf-8', newline='\n') as f:
-            f.write('\n'.join(size_rows) + '\n')
-    print('size: %d out8 images in the report (no verdict)' % max(len(size_rows) - 2, 0))
-    return finish(results, header, a, started, size_rows)
+            f.write('\n'.join(size_md) + '\n')
+    print('size: %s in the report (no verdict)' % ', '.join(
+        '%d %s images' % (max(len(sizes[g]) - 2, 0), g) for g in SIZE_ORDER if g in sizes) or 'no image')
+    return finish(results, header, a, started, size_md)
 
 
-def finish(results, header, a, started, size_rows):
+SIZE_ORDER = ('out-cs', 'out8')
+SIZE_TITLES = {'out-cs': 'out-cs-bim112 LPC1115 size (report only)', 'out8': 'out8-bcu1 LPC1115 size (report only)'}
+
+
+def size_sections(sizes):
+    """Markdown of the size tables {group: rows}, out-cs before out8, one heading each."""
+    md = []
+    for g in SIZE_ORDER:
+        if g in sizes:
+            md += ['#### ' + SIZE_TITLES[g], ''] + sizes[g] + ['']
+    return md
+
+
+def finish(results, header, a, started, size_md):
     passed = bool(results) and all(r.passed for r in results)
     verdict = 'LPC_CHECK_PASS' if passed else 'LPC_CHECK_FAILED'
     print('time: %.0f s' % (time.monotonic() - started))
@@ -627,8 +738,7 @@ def finish(results, header, a, started, size_rows):
         md = ['### LPC check', '']
         md += ['- ' + h for h in header]
         md += ['', '```'] + [line for r in results for line in r.text()] + [verdict, '```', '']
-        if size_rows:
-            md += ['#### out8-bcu1 LPC1115 size (report only)', ''] + size_rows + ['']
+        md += size_md
         with open(a.summary, 'a', encoding='utf-8', newline='\n') as f:
             f.write('\n'.join(md) + '\n')
     return 0 if passed else 1

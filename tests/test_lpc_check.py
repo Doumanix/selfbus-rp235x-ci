@@ -239,5 +239,205 @@ class Pointer(Files):
         self.assertRegex(out.getvalue(), r'(?m)^(FAIL setup: |  )pointer .* not readable')
 
 
+class OutCs(Files):
+    """Group out-cs: hash set, optional pointer entry, first entry, cache with library, toolchain file and build folder."""
+
+    def images(self):
+        return {'Debug_out-cs-bim112_6Ch_v1.21.bin': self.write('d.bin', b'D', 'wb'),
+                'Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin': self.write('f.bin', b'F', 'wb')}
+
+    def listed(self):
+        return {'Debug_out-cs-bim112_6Ch_v1.21.bin': sha(b'D'), 'Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin': sha(b'F')}
+
+    def test_equal(self):
+        r = lpc_check.compare_set('out-cs', self.images(), self.listed(), 'l')
+        self.assertTrue(r.passed, r.text())
+        self.assertEqual(r.text(), ['PASS out-cs: all 2 images byte-identical to l'])
+
+    def test_differs_missing_extra(self):
+        listed = self.listed()
+        listed['Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin'] = H1
+        r = lpc_check.compare_set('out-cs', self.images(), listed, 'l')
+        self.assertFalse(r.passed)
+        self.assertTrue(r.details[0].startswith('DIFF Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin expected ' + H1))
+        listed = self.listed()
+        listed['Release_out-cs-bim112_2Ch_v1.21.bin'] = H2
+        r = lpc_check.compare_set('out-cs', self.images(), listed, 'l')
+        self.assertEqual((r.passed, r.details), (False, ['MISSING Release_out-cs-bim112_2Ch_v1.21.bin']))
+        listed = self.listed()
+        del listed['Debug_out-cs-bim112_6Ch_v1.21.bin']
+        r = lpc_check.compare_set('out-cs', self.images(), listed, 'l')
+        self.assertEqual((r.passed, r.details), (False, ['EXTRA Debug_out-cs-bim112_6Ch_v1.21.bin (no entry in l)']))
+
+    def pointer(self, out_cs=None):
+        entries = {g: {'file': g + '.txt', 'date': '2026-01-01', 'reason': 'r', 'previous': 'old.txt'} for g in lpc_check.GROUPS}
+        if out_cs is not None:
+            entries['out-cs'] = out_cs
+        return self.write('p.json', json.dumps({'format': 'lpc-check-pointer/1', 'baselines': entries}))
+
+    def test_pointer_without_entry(self):
+        files = lpc_check.read_pointer(self.pointer())
+        self.assertEqual(sorted(files), sorted(lpc_check.GROUPS))
+        a = lpc_check.parse_args(['--apps', 'a', '--lib', 'l', '--arm-toolchain', 't', '--pointer', self.pointer()])
+        self.assertNotIn('out-cs', lpc_check.resolve_baselines(a))
+        a = lpc_check.parse_args(['--apps', 'a', '--lib', 'l', '--arm-toolchain', 't', '--pointer', self.pointer(),
+                                  '--baseline-out-cs', 'own.sha256'])
+        self.assertEqual(lpc_check.resolve_baselines(a)['out-cs'], os.path.abspath('own.sha256'))
+
+    def test_first_entry_without_predecessor(self):
+        files = lpc_check.read_pointer(self.pointer({'file': 'cs.sha256', 'date': '2026-12-27', 'reason': 'First baseline',
+                                                     'previous': None}))
+        self.assertEqual(files['out-cs'], os.path.join(self.dir, 'cs.sha256'))
+
+    def test_entry_present_is_checked(self):
+        for broken in ({'file': 'cs.sha256', 'date': '2026-12-27', 'reason': 'r'}, {'file': '../cs.sha256', 'date': 'd',
+                       'reason': 'r', 'previous': None}, {'file': 'cs.sha256', 'date': '', 'reason': 'r', 'previous': None}, None):
+            with self.subTest(broken):
+                path = self.pointer(broken) if broken is not None else self.write('p.json', json.dumps({
+                    'format': 'lpc-check-pointer/1', 'baselines': dict({g: {'file': g, 'date': 'd', 'reason': 'r', 'previous': None}
+                                                                          for g in lpc_check.GROUPS}, **{'out-cs': None})}))
+                with self.assertRaises(lpc_check.CheckError):
+                    lpc_check.read_pointer(path)
+
+    def cache(self, lib, toolchain_file, build_dir):
+        gcc = os.path.join(self.dir, 'tc', 'bin', 'arm-none-eabi-gcc' + lpc_check.EXE)
+        return '\n'.join(['CMAKE_C_COMPILER:FILEPATH=' + gcc, 'SB_PATH_TO_SBLIB_REPO:PATH=' + lib,
+                          'CMAKE_TOOLCHAIN_FILE:FILEPATH=' + toolchain_file, 'CMAKE_CACHEFILE_DIR:INTERNAL=' + build_dir]) + '\n'
+
+    def test_cache_wrong_library_toolchain_file_or_folder(self):
+        src = os.path.join(self.dir, 'apps', 'out-cs-bim112')
+        build = os.path.join(src, 'cmake-build', 'arm')
+        os.makedirs(build)
+        lib = os.path.join(self.dir, 'lib')
+        tcf = os.path.join(lib, 'cmake', 'toolchains', 'arm-none-eabi.cmake')
+        b = lpc_check.Builder(os.path.join(self.dir, 'tc'), self.dir, True)
+        cache = os.path.join(build, 'CMakeCache.txt')
+
+        def run(text):
+            with open(cache, 'w') as f:
+                f.write(text)
+            b.check_cache('out-cs', cache, lib, src, True, False, tcf)
+        run(self.cache(lib, tcf, build))
+        cases = {'library': self.cache(os.path.join(self.dir, 'old-lib'), tcf, build),
+                 'toolchain file': self.cache(lib, os.path.join(self.dir, 'old-lib', 'cmake', 'toolchains', 'arm-none-eabi.cmake'), build),
+                 'build folder': self.cache(lib, tcf, os.path.join(self.dir, 'elsewhere'))}
+        for what, text in cases.items():
+            with self.subTest(what):
+                with self.assertRaisesRegex(lpc_check.CheckError, what):
+                    run(text)
+        with self.assertRaisesRegex(lpc_check.CheckError, 'toolchain file'):
+            run(self.cache(lib, tcf, build).replace('CMAKE_TOOLCHAIN_FILE', 'X'))
+
+
+class Sizes(Files):
+    MAP = """Memory Configuration
+
+Name             Origin             Length             Attributes
+MFlash64         0x%08x         0x%08x         xr
+RamLoc8          0x10000000         0x00002000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+"""
+
+    def test_flash_region_from_map(self):
+        path = self.write('a.map', self.MAP % (0x3000, 0xEA00 - 0x3000))
+        self.assertEqual(lpc_check.flash_region(path), (0x3000, 0xBA00))
+        self.assertIsNone(lpc_check.flash_region(self.write('b.map', 'Memory Configuration\n\nLinker script and memory map\n')))
+        self.assertIsNone(lpc_check.flash_region(os.path.join(self.dir, 'none.map')))
+
+    def test_limit_from_map_not_fixed(self):
+        os.makedirs(os.path.join(self.dir, 'Debug'))
+        axf = os.path.join(self.dir, 'Debug', 'out8-bcu1_x_v5.12.axf')
+        with open(axf, 'wb') as f:
+            f.write(make_elf(RAM_SYMBOLS))
+        with open(os.path.splitext(axf)[0] + '.map', 'w') as f:
+            f.write(self.MAP % (0, 0xEE00))
+        rows = lpc_check.size_report([axf])
+        self.assertIn('| 60928 |', rows[2])
+        os.remove(os.path.splitext(axf)[0] + '.map')
+        self.assertIn('no flash region in the .map', lpc_check.size_report([axf])[2])
+
+    def test_out_cs_before_out8(self):
+        md = lpc_check.size_sections({'out8': ['o8'], 'out-cs': ['cs']})
+        self.assertLess(md.index('cs'), md.index('o8'))
+        self.assertEqual(lpc_check.size_sections({'out8': ['o8']})[0], '#### out8-bcu1 LPC1115 size (report only)')
+
+
+class MainOutCs(Files):
+    """main() with stubbed builds: out-cs skipped without baseline, mandatory with one."""
+
+    def setUp(self):
+        Files.setUp(self)
+        self.saved = {n: getattr(lpc_check, n) for n in ('build_out8', 'build_out_cs', 'build_ft12', 'build_firmware_updater')}
+        self.saved_which, self.saved_run = lpc_check.shutil.which, lpc_check.subprocess.run
+        tc = os.path.join(self.dir, 'tc', 'bin')
+        os.makedirs(tc)
+        self.write(os.path.join('tc', 'bin', 'arm-none-eabi-gcc' + lpc_check.EXE), '')
+        o8 = self.write('o8.bin', b'8', 'wb')
+        cs = self.write('cs.bin', b'C', 'wb')
+        ft = self.write('ft.bin', struct.pack('<8I', 0, 0, 0, 0, 0, 0, 0, 0), 'wb')
+        self.calls = []
+        os.makedirs(os.path.join(self.dir, 'Debug'))
+        axf = self.write(os.path.join('Debug', 'o8.axf'), make_elf(RAM_SYMBOLS), 'wb')
+        os.makedirs(os.path.join(self.dir, 'Release'))
+        ft_elf = self.write(os.path.join('Release', 'ft12_arm'), make_elf(RAM_SYMBOLS), 'wb')
+        lpc_check.build_out8 = lambda b, apps, lib, preset: ({'Debug_o8.bin': o8}, [axf])
+        lpc_check.build_out_cs = lambda b, apps, lib: self.calls.append('out-cs') or ({'Debug_cs.bin': cs}, [])
+        lpc_check.build_ft12 = lambda b, apps, lib, d: (ft, ft_elf)
+        lpc_check.build_firmware_updater = lambda b, lib, name: ft
+        lpc_check.shutil.which = lambda tool: tool
+
+        class Done:
+            stdout = 'gcc 14.2.1\n'
+        lpc_check.subprocess.run = lambda *args, **kwargs: Done()
+        for name, content in (('o8.sha256', '%s  Debug_o8.bin\n' % sha(b'8')), ('cs.sha256', '%s  Debug_cs.bin\n' % sha(b'C')),
+                              ('ft.sha256', '%s  Release_ft12_arm.bin\n%s  Release_bootloader_arm.bin\n%s  Release_bootloaderupdater_arm.bin\n'
+                               % ((sha(struct.pack('<8I', *[0] * 8)),) * 3)),
+                              ('ram.json', json.dumps({'format': lpc_check.RAM_FORMAT,
+                                                       'images': {'Debug/o8': lpc_check.ram_values(axf)[0],
+                                                                  'Release/ft12_arm': lpc_check.ram_values(axf)[0]}}))):
+            self.write(name, content)
+
+    def tearDown(self):
+        for n, f in self.saved.items():
+            setattr(lpc_check, n, f)
+        lpc_check.shutil.which, lpc_check.subprocess.run = self.saved_which, self.saved_run
+        Files.tearDown(self)
+
+    def run_main(self, out_cs):
+        files = {'out8': 'o8.sha256', 'ft12': 'ft.sha256', 'bootloader': 'ft.sha256', 'bootloaderupdater': 'ft.sha256',
+                 'ram': 'ram.json'}
+        entries = {g: {'file': f, 'date': 'd', 'reason': 'r', 'previous': None} for g, f in files.items()}
+        if out_cs:
+            entries['out-cs'] = {'file': out_cs, 'date': 'd', 'reason': 'First baseline', 'previous': None}
+        pointer = self.write('p.json', json.dumps({'format': 'lpc-check-pointer/1', 'baselines': entries}))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = lpc_check.main(['--apps', self.dir, '--lib', self.dir, '--arm-toolchain', os.path.join(self.dir, 'tc'),
+                                 '--pointer', pointer, '--work-dir', os.path.join(self.dir, 'w')])
+        return rc, out.getvalue().splitlines()
+
+    def test_skipped_without_entry(self):
+        rc, lines = self.run_main(None)
+        self.assertIn('out-cs: skipped (no baseline)', lines)
+        self.assertEqual(self.calls, [])
+        self.assertTrue(any(l.startswith('baselines: ') and 'out-cs=none' in l for l in lines), lines)
+        self.assertFalse(any(l.startswith(('PASS out-cs', 'FAIL out-cs')) for l in lines), lines)
+        self.assertEqual((rc, lines[-1]), (0, 'LPC_CHECK_PASS'), lines)
+
+    def test_mandatory_with_entry(self):
+        rc, lines = self.run_main('cs.sha256')
+        self.assertIn('PASS out-cs: all 1 images byte-identical to cs.sha256', lines)
+        self.assertEqual(self.calls, ['out-cs'])
+        self.write('cs.sha256', '%s  Debug_cs.bin\n' % H1)
+        rc, lines = self.run_main('cs.sha256')
+        self.assertTrue(any(l.startswith('FAIL out-cs: 1 differences') for l in lines), lines)
+        self.assertEqual(rc, 1)
+        rc, lines = self.run_main('missing.sha256')
+        self.assertTrue(any(l.startswith('FAIL setup:') for l in lines), lines)
+        self.assertEqual((rc, self.calls), (1, ['out-cs', 'out-cs']))
+
+
 if __name__ == '__main__':
     unittest.main()
