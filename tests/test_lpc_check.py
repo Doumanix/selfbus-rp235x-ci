@@ -299,10 +299,13 @@ class OutCs(Files):
                 with self.assertRaises(lpc_check.CheckError):
                     lpc_check.read_pointer(path)
 
-    def cache(self, lib, toolchain_file, build_dir):
+    def cache(self, lib, toolchain_file, build_dir, sblib=None, sblpc=None):
         gcc = os.path.join(self.dir, 'tc', 'bin', 'arm-none-eabi-gcc' + lpc_check.EXE)
+        sblib = sblib or os.path.join(lib, 'sblib')
+        sblpc = sblpc or os.path.join(lib, 'vendor', 'CMSIS_CORE_LPC11xx')
         return '\n'.join(['CMAKE_C_COMPILER:FILEPATH=' + gcc, 'SB_PATH_TO_SBLIB_REPO:PATH=' + lib,
-                          'CMAKE_TOOLCHAIN_FILE:FILEPATH=' + toolchain_file, 'CMAKE_CACHEFILE_DIR:INTERNAL=' + build_dir]) + '\n'
+                          'CMAKE_TOOLCHAIN_FILE:FILEPATH=' + toolchain_file, 'CMAKE_CACHEFILE_DIR:INTERNAL=' + build_dir,
+                          'SBLIB_PATH:PATH=' + sblib, 'SBLPC_DIR:PATH=' + sblpc]) + '\n'
 
     def test_cache_wrong_library_toolchain_file_or_folder(self):
         src = os.path.join(self.dir, 'apps', 'out-cs-bim112')
@@ -316,11 +319,14 @@ class OutCs(Files):
         def run(text):
             with open(cache, 'w') as f:
                 f.write(text)
-            b.check_cache('out-cs', cache, lib, src, True, False, tcf)
+            b.check_cache('out-cs', cache, lib, src, True, True, tcf)
         run(self.cache(lib, tcf, build))
         cases = {'library': self.cache(os.path.join(self.dir, 'old-lib'), tcf, build),
                  'toolchain file': self.cache(lib, os.path.join(self.dir, 'old-lib', 'cmake', 'toolchains', 'arm-none-eabi.cmake'), build),
-                 'build folder': self.cache(lib, tcf, os.path.join(self.dir, 'elsewhere'))}
+                 'build folder': self.cache(lib, tcf, os.path.join(self.dir, 'elsewhere')),
+                 # right SB_PATH_TO_SBLIB_REPO, but SBLIB_PATH or SBLPC_DIR of an old library kept in the cache
+                 'SBLIB_PATH': self.cache(lib, tcf, build, sblib=os.path.join(self.dir, 'old-lib', 'sblib')),
+                 'SBLPC_DIR': self.cache(lib, tcf, build, sblpc=os.path.join(self.dir, 'old-lib', 'vendor', 'CMSIS_CORE_LPC11xx'))}
         for what, text in cases.items():
             with self.subTest(what):
                 with self.assertRaisesRegex(lpc_check.CheckError, what):

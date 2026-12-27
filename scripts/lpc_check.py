@@ -427,7 +427,7 @@ class Builder:
 
     def check_cache(self, name, cache, lib, src, need_repo, sblib_path=False, toolchain_file=None):
         """The build must use the given toolchain and library (CMakeCache.txt), see check_cache_text. With toolchain_file
-        also the toolchain file and the build folder (the folder of CMakeCache.txt)."""
+        also the toolchain file, the build folder (the folder of CMakeCache.txt) and SBLPC_DIR, see check_cache_build."""
         try:
             with open(cache, encoding='utf-8', errors='replace') as f:
                 text = f.read()
@@ -435,7 +435,7 @@ class Builder:
             raise CheckError('%s: %s' % (name, e))
         check_cache_text(name, text, self.toolchain, lib, src, need_repo, sblib_path)
         if toolchain_file:
-            check_cache_build(name, text, toolchain_file, os.path.dirname(cache), src)
+            check_cache_build(name, text, toolchain_file, os.path.dirname(cache), src, lib)
 
 
 def cache_path(text, variable, src):
@@ -467,15 +467,20 @@ def check_cache_text(name, text, toolchain, lib, src, need_repo, sblib_path=Fals
             raise CheckError('%s: SBLIB_PATH %s, expected %s' % (name, path or '-', os.path.join(lib, 'sblib')))
 
 
-def check_cache_build(name, text, toolchain_file, build_dir, src):
-    """CMAKE_TOOLCHAIN_FILE = toolchain_file and CMAKE_CACHEFILE_DIR = build_dir (a cache copied from or written for another
-    folder is refused). Raises CheckError."""
+def check_cache_build(name, text, toolchain_file, build_dir, src, lib):
+    """CMAKE_TOOLCHAIN_FILE = toolchain_file, CMAKE_CACHEFILE_DIR = build_dir (a cache copied from or written for another
+    folder is refused) and SBLPC_DIR = <lib>/vendor/CMSIS_CORE_LPC11xx (sblib_repo.cmake keeps a value set by the user even
+    when SB_PATH_TO_SBLIB_REPO changes). Raises CheckError."""
     tc = cache_path(text, 'CMAKE_TOOLCHAIN_FILE', src)
     if tc is None or not same_file(tc, toolchain_file):
         raise CheckError('%s: toolchain file %s, expected %s' % (name, tc or '-', toolchain_file))
     cache_dir = cache_path(text, 'CMAKE_CACHEFILE_DIR', src)
     if cache_dir is None or not same_file(cache_dir, build_dir):
         raise CheckError('%s: build folder %s in CMakeCache.txt, expected %s' % (name, cache_dir or '-', build_dir))
+    lpc_dir = cache_path(text, 'SBLPC_DIR', src)
+    want = os.path.join(lib, 'vendor', 'CMSIS_CORE_LPC11xx')
+    if lpc_dir is None or not same_file(lpc_dir, want):
+        raise CheckError('%s: SBLPC_DIR %s, expected %s' % (name, lpc_dir or '-', want))
 
 
 def same_file(a, b):
@@ -521,14 +526,15 @@ def collect_images(name, build_dir):
 
 def build_out_cs(b, apps, lib):
     """out-cs-bim112: preset arm with library, toolchain file and build folder on the command line, so that an old cache
-    cannot keep another library; workflow build-arm-all (12 images); the cache must name all three."""
+    cannot keep another library; workflow build-arm-all (12 images); the cache must name all three and SBLIB_PATH and
+    SBLPC_DIR of that library (a value set earlier by hand or an IDE survives a new SB_PATH_TO_SBLIB_REPO)."""
     src = os.path.join(apps, 'actuators', 'outputs', 'out-cs-bim112')
     build_dir = os.path.join(src, 'cmake-build', 'arm')
     b.run('out-cs-configure', src, ['--preset', 'arm', '-B', build_dir, '-DCMAKE_TOOLCHAIN_FILE=' + b.toolchain_file,
                                     '-DSB_PATH_TO_SBLIB_REPO=' + lib.replace('\\', '/')])
-    b.check_cache('out-cs', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, True, False, b.toolchain_file)
+    b.check_cache('out-cs', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, True, True, b.toolchain_file)
     b.run('out-cs-build', src, ['--workflow', '--preset', 'build-arm-all'])
-    b.check_cache('out-cs', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, True, False, b.toolchain_file)
+    b.check_cache('out-cs', os.path.join(build_dir, 'CMakeCache.txt'), lib, src, True, True, b.toolchain_file)
     return collect_images('out-cs', build_dir)
 
 
