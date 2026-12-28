@@ -8,10 +8,10 @@
    "previous": "out8-lpc-20261226-bus-stopped-until-begin.sha256"
   },
   "ft12": {
-   "file": "ft12-lpc-20261226-bus-stopped-until-begin.sha256",
-   "date": "2026-12-26",
-   "reason": "Bus is stopped until begin() (library issue 110); 12 744 of 61 440 B (+20 B), RAM unchanged.",
-   "previous": "ft12-lpc-20261217-repeatflag.sha256"
+   "file": "ft12-lpc-20261228-serial-overrun.sha256",
+   "date": "2026-12-28",
+   "reason": "Serial keeps a valid byte on overrun and drops bytes with PE, FE or BI. 12 756 of 61 440 B (+12 B), RAM unchanged.",
+   "previous": "ft12-lpc-20261226-bus-stopped-until-begin.sha256"
   },
   "bootloader": {
    "file": "bootloader-lpc-20261226-bus-stopped-until-begin.sha256",
@@ -32,10 +32,10 @@
    "previous": "ram-lpc-20261216-busvoltage-return.json"
   },
   "out-cs": {
-   "file": "out-cs-lpc-20261227-first.sha256",
-   "date": "2026-12-27",
-   "reason": "First baseline: 12 images (2Ch, 2Ch_wo_CS, 6Ch, 8Ch_wo_CS; Debug, Release, Release Flashstart 0x3000). At Flashstart 0x3000 6Ch (out6-cs) uses 43 316 of 47 616 B (91.0 %, flash end 0xEA00) and 8Ch_wo_CS (out8 energy storage) 36 244 of 47 616 B (76.1 %); static RAM 2 088 / 2 168 B, app heap 3 812 / 3 732 B.",
-   "previous": null
+   "file": "out-cs-lpc-20261228-serial-overrun.sha256",
+   "date": "2026-12-28",
+   "reason": "Serial keeps a valid byte on overrun and drops bytes with PE, FE or BI. Release +12 B, Debug +24 B, RAM unchanged. At Flashstart 0x3000 6Ch (out6-cs) uses 43 328 of 47 616 B (91.0 %).",
+   "previous": "out-cs-lpc-20261227-first.sha256"
   }
  }
 }

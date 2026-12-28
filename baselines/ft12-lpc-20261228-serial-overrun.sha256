@@ -1,0 +1,4 @@
+# ft12 (LPC1115, misc/ft12): Release image, SHA-256. Entry ft12 of baselines/aktuell.json from 2026-12-28.
+# Built 2026-12-28 with Arm GNU Toolchain 14.2.rel1 (toolchain file arm-none-eabi.cmake, Ninja Multi-Config, config Release), software-arm-lib ff3a6adf5330aa9a749fd7b68d4ae0a063e86df5, software-arm-incubation 7acadacc9d78f2dcca008472066b9427f7887ed2.
+# Reason: serial keeps a valid byte on overrun and drops bytes with PE, FE or BI; 12 756 of 61 440 B (+12 B), RAM unchanged (before: ft12-lpc-20261226-bus-stopped-until-begin.sha256).
+2347361b8861a27f7da24a5ec9c1fe25ccb4749bb35f7e75e4c3044120fe4b5b  Release_ft12_arm.bin

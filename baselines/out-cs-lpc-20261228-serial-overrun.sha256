@@ -1,0 +1,15 @@
+# out-cs-bim112 LPC1115: 12 BIN images (2Ch, 2Ch_wo_CS, 6Ch, 8Ch_wo_CS), Debug/Release and Release Flashstart 0x3000; SHA-256. Entry out-cs of baselines/aktuell.json from 2026-12-28.
+# Built 2026-12-28 with Arm GNU Toolchain 14.2.rel1 (preset arm), software-arm-lib ff3a6adf5330aa9a749fd7b68d4ae0a063e86df5, software-arm-incubation 7acadacc9d78f2dcca008472066b9427f7887ed2.
+# Reason: serial keeps a valid byte on overrun and drops bytes with PE, FE or BI; Release +12 B, Debug +24 B, RAM unchanged; largest Release image at Flashstart 0x3000: 6Ch, 43 328 of 47 616 B (91.0 %, flash end 0xEA00) (before: out-cs-lpc-20261227-first.sha256).
+29291ec00ad3e0d18d4c5600f6b8480cf44446a64d5fbd48db93b0a7b5d4e3f3  Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin
+5a3611a6e3b0a9787f48cabe9d92b7ae5e1e7061beb3bb0932a287966538a16f  Debug_out-cs-bim112_2Ch_v1.21.bin
+5c4fb21be6b83704f05096c8d0d721d676a8d6e543e8efcdf25d8dc1cdd6f53c  Release_out-cs-bim112_Flashstart_0x3000_2Ch_v1.21.bin
+5e93af7ca453ad364309815bc035bd2ea20ef5f2b8a6fdf7da12d5c71f7a30bb  Release_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+7668a454e410efac7761a7595bc443742034ebe2f7430b279031f5b0364fb86b  Release_out-cs-bim112_Flashstart_0x3000_2Ch_wo_CS_v1.21.bin
+788b9687575a04b6b6ba530329729e18e5d5c08ef6658dbeec4f49dd028d646c  Release_out-cs-bim112_6Ch_v1.21.bin
+8b71856f0dfbb5ec271d3c76a9fba0ed29340ecd52e33c2de7addad751fd161b  Release_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+a052cf16db6c3334fb209036b5b699eab3cf0f56074e6cf34ab771ea5f10dd03  Debug_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+aeb0a9637ba099663305939b81323a5a0e260b4e9cec9e3d4fc0217bfd162a58  Release_out-cs-bim112_Flashstart_0x3000_8Ch_wo_CS_v1.21.bin
+d49bf5e7ed6949ba99aeddd72af091192e95422768a54ac3af83d897aeb295d7  Release_out-cs-bim112_2Ch_v1.21.bin
+f1003d41fbc5937178f5ffff99f160401085782b6be7f201a723a344350fc79a  Debug_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+f6042e064c37326067d3305a2c9a601bc55e14e6d51ee4f7ffa2ddb44378c425  Debug_out-cs-bim112_6Ch_v1.21.bin
