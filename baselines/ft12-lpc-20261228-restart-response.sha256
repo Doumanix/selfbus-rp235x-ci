@@ -1,0 +1,4 @@
+# ft12 (LPC1115, misc/ft12): Release image, SHA-256. Entry ft12 of baselines/aktuell.json from 2026-12-28.
+# Built 2026-12-28 with Arm GNU Toolchain 14.2.rel1 (toolchain file arm-none-eabi.cmake, Ninja Multi-Config, config Release), software-arm-lib d5fd5ae6c06b070cf5415954d1ac77ccb76683b4, software-arm-incubation 3b7194b8340598d74693ce349f87590f3ca50895.
+# Reason: the transport layer runs once more before the device disconnects for a restart, so the restart response is sent; 12 748 of 61 440 B (-8 B, inlining of Bus::sendingFrame()), RAM unchanged (before: ft12-lpc-20261228-serial-overrun.sha256).
+ce58c68d247b1ca58343d92115f7a32d10a0d5e4a6a7e8e4aab70cfcf129433e  Release_ft12_arm.bin

@@ -1,0 +1,15 @@
+# out-cs-bim112 LPC1115: 12 BIN images (2Ch, 2Ch_wo_CS, 6Ch, 8Ch_wo_CS), Debug/Release and Release Flashstart 0x3000; SHA-256. Entry out-cs of baselines/aktuell.json from 2026-12-28.
+# Built 2026-12-28 with Arm GNU Toolchain 14.2.rel1 (preset arm), software-arm-lib d5fd5ae6c06b070cf5415954d1ac77ccb76683b4, software-arm-incubation 3b7194b8340598d74693ce349f87590f3ca50895.
+# Reason: the transport layer runs once more before the device disconnects for a restart, so the restart response is sent; +16..+20 B, RAM unchanged; largest Release image at Flashstart 0x3000: 6Ch, 43 344 of 47 616 B (91.0 %, flash end 0xEA00) (before: out-cs-lpc-20261228-serial-overrun.sha256).
+937a3d5655a7bb7d42aebab6c8254f59a17cef16ec51cd69e92e6e9054eabdef  Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin
+806838a7abb526be755d26397ac0fc4dcc2a3c89dd553600937b2e723e74cc80  Debug_out-cs-bim112_2Ch_v1.21.bin
+2ea48b2e81e13e80e5decb42fb2a844dce2b4596f9b50b384cb4819a115df988  Release_out-cs-bim112_Flashstart_0x3000_2Ch_v1.21.bin
+08ec0149bd068cb9cabea05a6557f220ff6a2e433cef742c2786876609fd1e92  Release_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+e3ab1b3c58ab46dcde0f41234c89ffb37d2614f6fee021dbcf1a30035906f729  Release_out-cs-bim112_Flashstart_0x3000_2Ch_wo_CS_v1.21.bin
+b1e52c81917cf01c54422cb7cb1da1682c65667d07d581f92118331d963cb50d  Release_out-cs-bim112_6Ch_v1.21.bin
+91efcd84a4f7eedda18228e12a1e924f04f196d2eb9d6b31ec8f02d86b6f6c69  Release_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+62c33a02b43f132c10562d6980207ac9026cf1e6492e838d627227f7399f812a  Debug_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+fb39d0bb6c864b8aaceca2071def71259caaf277ec5dfb145378712c05309e15  Release_out-cs-bim112_Flashstart_0x3000_8Ch_wo_CS_v1.21.bin
+9cfee6f7147cb3791f91e720febc79915d80e12bc7d6f035aa8c95a6dfe239d9  Release_out-cs-bim112_2Ch_v1.21.bin
+da526c297f725eda86b71b1ce04e20dd5a77443ccd5c107d6166f2ab3c1226bf  Debug_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+62df27725020eaa44470c31ac014fc67cce60afa460d07ad13c79db35cd85a4d  Debug_out-cs-bim112_6Ch_v1.21.bin
