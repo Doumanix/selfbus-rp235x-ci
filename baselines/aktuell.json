@@ -2,10 +2,10 @@
  "format": "lpc-check-pointer/1",
  "baselines": {
   "out8": {
-   "file": "out8-lpc-20261228-restart-response.sha256",
+   "file": "out8-lpc-20261228-adc-divider.sha256",
    "date": "2026-12-28",
-   "reason": "The transport layer runs once more before the device disconnects for a restart, so the restart response is sent. Release +28 B, Debug +24 B (largest Debug image 57 708 of 60 928 B), RAM unchanged.",
-   "previous": "out8-lpc-20261227-adc-poll-limit.sha256"
+   "reason": "analogBegin() divides the system clock only once, the division by SYSAHBCLKDIV is gone. 16 Release images -20..-28 B (largest Flashstart image 25 748 of 48 640 B, 52.9 %), Debug and RAM unchanged.",
+   "previous": "out8-lpc-20261228-restart-response.sha256"
   },
   "ft12": {
    "file": "ft12-lpc-20261228-restart-response.sha256",
