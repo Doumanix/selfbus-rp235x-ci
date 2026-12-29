@@ -1,0 +1,15 @@
+# out-cs-bim112 LPC1115: 12 BIN images (2Ch, 2Ch_wo_CS, 6Ch, 8Ch_wo_CS), Debug/Release and Release Flashstart 0x3000; SHA-256. Entry out-cs of baselines/aktuell.json from 2026-12-29.
+# Built 2026-12-29 with Arm GNU Toolchain 14.2.rel1 (preset arm), software-arm-lib 682a68e08e888e788ceebff30eb7168e21623a17, software-arm-incubation 8e25ca5d923ac00099bb9cf9a9e82dc86c563d22.
+# Reason: TLayer4 allocates its three send buffers as one block and frees it in the destructor; reverseCopy() in its own source file; all 12 images change, RAM unchanged; largest Release image at Flashstart 0x3000: 6Ch, 43 380 of 47 616 B (91.1 %, +8 B, flash end 0xEA00) (before: out-cs-lpc-20261229-property-description-index.sha256).
+fade74f36d92295b5feaa03d31cc5b994cc9ddeadcedd393e365fd2e2d4e159f  Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin
+844a765ddd6df28ba3c909fc1fef2b6865d0389bad431d1de5f832111c0320ab  Debug_out-cs-bim112_2Ch_v1.21.bin
+858e74481ff9eb5c3c5ae582c38ad541be81daf4600243cccf440cb47e26c94b  Release_out-cs-bim112_Flashstart_0x3000_2Ch_v1.21.bin
+d78013563c4eff3958c1ced46f9f21511cd4b99717641921f3a88b16b87f16b4  Release_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+6763fea23181548cb3f1a5c702c9c230c2c5cb7cd4971abf1c2839abfded4f16  Release_out-cs-bim112_Flashstart_0x3000_2Ch_wo_CS_v1.21.bin
+1709d2cc81352fbf928b1acf1f67759dc70205ba95760347c5e5654d22769d80  Release_out-cs-bim112_6Ch_v1.21.bin
+0525bad1913a544ba96b5c97a792193b038ee67e21713bca8c2b1117d61d6b50  Release_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+b2202b4f33c7cf42a97ebeb25563c8214b1de1d15772025a2703dac871ede077  Debug_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+a6c51f916cc21b55117f1c4ed94da6cb8244941c1431299bc04b67dce8a7b862  Release_out-cs-bim112_Flashstart_0x3000_8Ch_wo_CS_v1.21.bin
+93c96a84a1d673259271d2a86c88a6f8a47ed0fac909c5d2f5c605c1558c58d3  Release_out-cs-bim112_2Ch_v1.21.bin
+0c0d3b64e8083abe5238532ed61e14f6cc1dad265cd1bc2899f1f74b44942b3c  Debug_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+66af33902e9e9cbfb9136337858dc113835bfa8173d19eb4801af8953b17bd95  Debug_out-cs-bim112_6Ch_v1.21.bin

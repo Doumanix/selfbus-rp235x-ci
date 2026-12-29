@@ -1,0 +1,4 @@
+# ft12 (LPC1115, misc/ft12): Release image, SHA-256. Entry ft12 of baselines/aktuell.json from 2026-12-29.
+# Built 2026-12-29 with Arm GNU Toolchain 14.2.rel1 (toolchain file arm-none-eabi.cmake, Ninja Multi-Config, config Release), software-arm-lib 682a68e08e888e788ceebff30eb7168e21623a17, software-arm-incubation 8e25ca5d923ac00099bb9cf9a9e82dc86c563d22.
+# Reason: TLayer4 allocates its three send buffers as one block and frees it in the destructor; 12 740 of 61 440 B (-8 B), RAM unchanged (before: ft12-lpc-20261228-restart-response.sha256).
+8a9215dba77a79060f91095417ab029c8da387a609a12994c64d50988d3a5fc7  Release_ft12_arm.bin
