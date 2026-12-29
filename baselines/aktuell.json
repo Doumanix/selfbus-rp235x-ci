@@ -32,10 +32,10 @@
    "previous": "ram-lpc-20261216-busvoltage-return.json"
   },
   "out-cs": {
-   "file": "out-cs-lpc-20261228-restart-response.sha256",
-   "date": "2026-12-28",
-   "reason": "The transport layer runs once more before the device disconnects for a restart, so the restart response is sent. +16..+20 B, RAM unchanged. At Flashstart 0x3000 6Ch (out6-cs) uses 43 344 of 47 616 B (91.0 %).",
-   "previous": "out-cs-lpc-20261228-serial-overrun.sha256"
+   "file": "out-cs-lpc-20261229-property-description-index.sha256",
+   "date": "2026-12-29",
+   "reason": "A_PropertyDescription_Read stops at the end of the property table and at missing interface objects. +28 B, RAM unchanged. At Flashstart 0x3000 6Ch (out6-cs) uses 43 372 of 47 616 B (91.1 %).",
+   "previous": "out-cs-lpc-20261228-restart-response.sha256"
   }
  }
 }

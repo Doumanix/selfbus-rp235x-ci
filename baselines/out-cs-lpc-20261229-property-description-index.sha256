@@ -1,0 +1,15 @@
+# out-cs-bim112 LPC1115: 12 BIN images (2Ch, 2Ch_wo_CS, 6Ch, 8Ch_wo_CS), Debug/Release and Release Flashstart 0x3000; SHA-256. Entry out-cs of baselines/aktuell.json from 2026-12-29.
+# Built 2026-12-29 with Arm GNU Toolchain 14.2.rel1 (preset arm), software-arm-lib ec009ff8009e546081dcdd898e8c7d3dcafc277a, software-arm-incubation c26ce949f39912a5fa9679dd8ada13eb54162565.
+# Reason: A_PropertyDescription_Read stops at the end of the property table and at missing interface objects; +28 B, RAM unchanged; largest Release image at Flashstart 0x3000: 6Ch, 43 372 of 47 616 B (91.1 %, flash end 0xEA00) (before: out-cs-lpc-20261228-restart-response.sha256).
+587c2b28fb51d28728e53c66cd79d5891394eee6035cde20b45a0775ce0fa9a5  Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin
+5cab906505cfbf5c366f5d73aa67da569044a35121b2626f7637c6bc805bdac0  Debug_out-cs-bim112_2Ch_v1.21.bin
+5d1942539ae79121e40bdf1de76cba1d56164291f96b5ed3b234801ebd5c454a  Release_out-cs-bim112_Flashstart_0x3000_2Ch_v1.21.bin
+a2f85534055ca34e13fd9e6a59e6cf3cc957da077abded78870f38ea890d024d  Release_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+c78d3653beef5c2558698579029dbbf789bb6eba87406381970213d9328e3b95  Release_out-cs-bim112_Flashstart_0x3000_2Ch_wo_CS_v1.21.bin
+3da75c531514cc9145e4ecd6e311bad94341d41ab6eb55ae092a71fb43289666  Release_out-cs-bim112_6Ch_v1.21.bin
+8b3146f65103805b8c9b57d934502a3626d4e018427a2e2991cc320fa0c87493  Release_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+f3123c7fa712f33d8fd139fa78bf63c08d10be1f1c59c4be0cb435154b0dc12e  Debug_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+6d664349e840ddc598ddcae98154e5ad4e8dbb543868a4b349c64344cc201595  Release_out-cs-bim112_Flashstart_0x3000_8Ch_wo_CS_v1.21.bin
+eeb27cbb5dfa0e40dc9d3d3afadc5b54255b5aef7b2dc03bc183c340cd5086f5  Release_out-cs-bim112_2Ch_v1.21.bin
+b24b3521c7dfa609d4869ef75349ba787c40f53961b900731042453803af0a7b  Debug_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+72f8b4c63498ec4b7afd0be38c90c542f3a90f17f1d992445e2cb84486fb7a2e  Debug_out-cs-bim112_6Ch_v1.21.bin
