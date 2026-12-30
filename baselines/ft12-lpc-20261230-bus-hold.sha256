@@ -1,0 +1,4 @@
+# ft12 (LPC1115, misc/ft12): Release image, SHA-256. Entry ft12 of baselines/aktuell.json from 2026-12-30.
+# Built 2026-12-30 with Arm GNU Toolchain 14.2.rel1 (toolchain file arm-none-eabi.cmake, Ninja Multi-Config, config Release), software-arm-lib e2d969f4b0a597a2719d9168a7c3580f8abccd12, software-arm-incubation 60dd41e94028dea4eaf748fb1b5f81e94f8fd081.
+# Reason: Frames to 0000h only as T_Data_Broadcast, pause() and end() of a paused bus return at once. 12 776 of 61 440 B (+40 B), RAM unchanged (before: ft12-lpc-20261230-retry-counters.sha256).
+636c68398cd69a2c0ec8d5939c5cef72a54878a39d620f453898147fe18af585  Release_ft12_arm.bin

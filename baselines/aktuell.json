@@ -2,28 +2,28 @@
  "format": "lpc-check-pointer/1",
  "baselines": {
   "out8": {
-   "file": "out8-lpc-20261230-retry-counters.sha256",
+   "file": "out8-lpc-20261230-bus-hold.sha256",
    "date": "2026-12-30",
-   "reason": "The bus counts NACK and BUSY repetitions separately. All 24 images change (Release -4 B, Debug +36 B; largest Flashstart image 25 740 of 48 640 B, 52.9 %), RAM unchanged.",
-   "previous": "out8-lpc-20261229-tlayer4-buffers.sha256"
+   "reason": "Bounds check of group object values (BCU 1, BCU 2), frames to 0000h only as T_Data_Broadcast, pause() and end() of a paused bus return at once. All 24 images change (largest Release Flashstart image 25 852 of 48 640 B, 53.1 %, +112 B; largest Debug image 58 040 of 60 928 B, 95.3 %, +344 B), RAM unchanged.",
+   "previous": "out8-lpc-20261230-retry-counters.sha256"
   },
   "ft12": {
-   "file": "ft12-lpc-20261230-retry-counters.sha256",
+   "file": "ft12-lpc-20261230-bus-hold.sha256",
    "date": "2026-12-30",
-   "reason": "The bus counts NACK and BUSY repetitions separately. 12 736 of 61 440 B (-4 B), RAM unchanged.",
-   "previous": "ft12-lpc-20261229-tlayer4-buffers.sha256"
+   "reason": "Frames to 0000h only as T_Data_Broadcast, pause() and end() of a paused bus return at once. 12 776 of 61 440 B (+40 B), RAM unchanged.",
+   "previous": "ft12-lpc-20261230-retry-counters.sha256"
   },
   "bootloader": {
-   "file": "bootloader-lpc-20261230-retry-counters.sha256",
+   "file": "bootloader-lpc-20261230-bus-hold.sha256",
    "date": "2026-12-30",
-   "reason": "The bus counts NACK and BUSY repetitions separately. Release 11 952 of 12 032 B (-4 B, 80 B left; limit 0x2F00 of bootloader_combined.ld), RAM unchanged.",
-   "previous": "bootloader-lpc-20261229-tlayer4-buffers.sha256"
+   "reason": "Frames to 0000h only as T_Data_Broadcast, pause() and end() of a paused bus return at once. Release 12 012 of 12 032 B (+60 B, 20 B left; limit 0x2F00 of bootloader_combined.ld), RAM unchanged.",
+   "previous": "bootloader-lpc-20261230-retry-counters.sha256"
   },
   "bootloaderupdater": {
-   "file": "bootloader-lpc-20261230-retry-counters.sha256",
+   "file": "bootloader-lpc-20261230-bus-hold.sha256",
    "date": "2026-12-30",
    "reason": "Same list as the bootloader (both images in one file).",
-   "previous": "bootloader-lpc-20261229-tlayer4-buffers.sha256"
+   "previous": "bootloader-lpc-20261230-retry-counters.sha256"
   },
   "ram": {
    "file": "ram-lpc-20261227-out-cs.json",
@@ -32,10 +32,10 @@
    "previous": "ram-lpc-20261216-busvoltage-return.json"
   },
   "out-cs": {
-   "file": "out-cs-lpc-20261230-retry-counters.sha256",
+   "file": "out-cs-lpc-20261230-bus-hold.sha256",
    "date": "2026-12-30",
-   "reason": "The bus counts NACK and BUSY repetitions separately. All 12 images change (Release -4 B, Debug -16 B), RAM unchanged. At Flashstart 0x3000 6Ch (out6-cs) uses 43 376 of 47 616 B (91.1 %).",
-   "previous": "out-cs-lpc-20261229-tlayer4-buffers.sha256"
+   "reason": "Bounds check of group object values (BCU 1, BCU 2), frames to 0000h only as T_Data_Broadcast, pause() and end() of a paused bus return at once. All 12 images change, RAM unchanged. At Flashstart 0x3000 6Ch (out6-cs) uses 43 544 of 47 616 B (91.4 %, +168 B).",
+   "previous": "out-cs-lpc-20261230-retry-counters.sha256"
   }
  }
 }

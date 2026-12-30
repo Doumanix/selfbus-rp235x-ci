@@ -1,0 +1,27 @@
+# out8-bcu1 LPC1115: 24 BIN images, Debug/Release and Release Flashstart 0x3000; SHA-256. Entry out8 of baselines/aktuell.json from 2026-12-30.
+# Built 2026-12-30 with Arm GNU Toolchain 14.2.rel1 (preset arm), software-arm-lib e2d969f4b0a597a2719d9168a7c3580f8abccd12, software-arm-incubation 60dd41e94028dea4eaf748fb1b5f81e94f8fd081.
+# Reason: Bounds check of group object values (BCU 1, BCU 2), frames to 0000h only as T_Data_Broadcast, pause() and end() of a paused bus return at once. All 24 images change (largest Release Flashstart image 25 852 of 48 640 B, 53.1 %, +112 B; largest Debug image 58 040 of 60 928 B, 95.3 %, +344 B), RAM unchanged (before: out8-lpc-20261230-retry-counters.sha256).
+3a84740ec70e4a940f9eb105092e86f7cb77fadbd00efecc297d55e827bf9f6b  Debug_out8-bcu1_o8_2t_v103_bf_ha_v5.12.bin
+0e432284256fe5a18fd6cec8cad21eb191950755a5c91544f930f5b59791cd54  Debug_out8-bcu1_o8_4t_bf_ha_bi_v5.12.bin
+64f2bbb0958c558dc74b2d1b2df4a84c2fb5c7d866d3190618286aaf72499f2b  Debug_out8-bcu1_o8_4t_bf_ha_v5.12.bin
+3c94823037d2372bc1019719e9ceaf2bb6f42400a1f523f450aae693074db9e1  Debug_out8-bcu1_o8_4t_bf_v5.12.bin
+ecb2832be8f5d294865df2a93465202c07fd2c8536f8087f8f1c9879c1e39074  Debug_out8-bcu1_o8_4t_bi_v5.12.bin
+318f19d85ef16ebf4f873f6140131365866f676e1b489cf7118c7e783bc88357  Debug_out8-bcu1_o8_4t_ha_bi_v5.12.bin
+fdd8d3368105dfb6cbff472d17b0718759f8061777e0cbe71b56e9cbd1719ed6  Debug_out8-bcu1_o8_4t_ha_v5.12.bin
+daed59c9ea9f46798080f865adeee568bcfe0c59f77fb697975577b37a63a610  Debug_out8-bcu1_o8_4t_v5.12.bin
+81bd5258d0d99d2ed3821d9ae72d98893e0c3f1975213995b1aa0d5f63a78507  Release_out8-bcu1_Flashstart_0x3000_o8_2t_v103_bf_ha_v5.12.bin
+a7033bec9ec2c850a761e4222e1d2d4a4a1215959ed35d16e5751037208c4667  Release_out8-bcu1_Flashstart_0x3000_o8_4t_bf_ha_bi_v5.12.bin
+e70b1303eeb574350dee9757b27727c44982fb2ad389b80f630795071704f6e6  Release_out8-bcu1_Flashstart_0x3000_o8_4t_bf_ha_v5.12.bin
+8ee262a927a786d2f6636ec25b7c81a256926160742d6abf5fc362dee49e607a  Release_out8-bcu1_Flashstart_0x3000_o8_4t_bf_v5.12.bin
+04fe19a8c310dbaeb37cf1f4d0b1ac4cf967ce0159f1506db6265bd2f8d4da3d  Release_out8-bcu1_Flashstart_0x3000_o8_4t_bi_v5.12.bin
+b0565b01279f3311deb193cdf0c9fb0df4b1cddf8263ae2a47bc5b35d9a9ab83  Release_out8-bcu1_Flashstart_0x3000_o8_4t_ha_bi_v5.12.bin
+556a58e04feb5aa0fdba6b95abebbb68fd2b969c177021ed87e56b5fddd30c88  Release_out8-bcu1_Flashstart_0x3000_o8_4t_ha_v5.12.bin
+486b6d04f2d424acfda5524b3e2819590583e3cb1bd19505debaaef65ee514a5  Release_out8-bcu1_Flashstart_0x3000_o8_4t_v5.12.bin
+ceb9de0c78884327ca9cdb46f2e0dc2f99c795b05a98eeaab247ac8cf6882d6d  Release_out8-bcu1_o8_2t_v103_bf_ha_v5.12.bin
+97184df2be6145c44045e37a28e28a536bf52df6762c4382fc2bd6fee42e8eb2  Release_out8-bcu1_o8_4t_bf_ha_bi_v5.12.bin
+2313db02891a2d65d1508d3bc7cde906937b0ba6f294ef13f0f6c8f2ff82d608  Release_out8-bcu1_o8_4t_bf_ha_v5.12.bin
+56529ec9f72f7ddc43d8571ff1b10fe54986257fb8403b1805659555c4b43cc1  Release_out8-bcu1_o8_4t_bf_v5.12.bin
+02fec25a2ef92220a69e16e630a5db039a66a3c28b153bbb46a3bb8ddab7f1e8  Release_out8-bcu1_o8_4t_bi_v5.12.bin
+c65f8f2103a9aa7713a9533d2cb414c75611dbec26d27b3b6f096fd20dbac72a  Release_out8-bcu1_o8_4t_ha_bi_v5.12.bin
+6c97e1bbbf16187a4194ffefa4228e3afd0328723232e38524cea336badd3afc  Release_out8-bcu1_o8_4t_ha_v5.12.bin
+424ae78982d2a5efb77b177037f00a645fef7c125000a74b39bb0741d9a6bb3f  Release_out8-bcu1_o8_4t_v5.12.bin

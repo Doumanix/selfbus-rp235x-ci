@@ -1,0 +1,15 @@
+# out-cs-bim112 LPC1115: 12 BIN images (2Ch, 2Ch_wo_CS, 6Ch, 8Ch_wo_CS), Debug/Release and Release Flashstart 0x3000; SHA-256. Entry out-cs of baselines/aktuell.json from 2026-12-30.
+# Built 2026-12-30 with Arm GNU Toolchain 14.2.rel1 (preset arm), software-arm-lib e2d969f4b0a597a2719d9168a7c3580f8abccd12, software-arm-incubation 60dd41e94028dea4eaf748fb1b5f81e94f8fd081.
+# Reason: Bounds check of group object values (BCU 1, BCU 2), frames to 0000h only as T_Data_Broadcast, pause() and end() of a paused bus return at once. All 12 images change, RAM unchanged. At Flashstart 0x3000 6Ch (out6-cs) uses 43 544 of 47 616 B (91.4 %, +168 B) (before: out-cs-lpc-20261230-retry-counters.sha256).
+7d87136f5831876a86f5ef5224c961ec252ef9a1d8ec754933fb9c60b5335ffa  Debug_out-cs-bim112_2Ch_v1.21.bin
+c790d6f7e6deafb1431422240eb2c7c4321af2cd72c23992dcfed549070e462c  Debug_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+849c0f824d3aa5a242bdde8e2654a6f5fe539332c22e9876c757fc570beb82f4  Debug_out-cs-bim112_6Ch_v1.21.bin
+ac3c2f45c7bc404d62a968c1df9266660429ac69917ade554c5dfbac7f9d0f02  Debug_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+fb910ce0b3903d9a455544e3b5bd031e517f28f785be948ac81a58cfa50e4127  Release_out-cs-bim112_2Ch_v1.21.bin
+1309c51ca37a2c44b73de9ebac68e0921433c5482cafbf64eb25633845fe6072  Release_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+570948b76e2a7663c7b08a9e21b88b2ece2344cd67a63eacf0ea13c2ac0fdefc  Release_out-cs-bim112_6Ch_v1.21.bin
+903ce009983128742ecb60f59602903300154a8396560579fea70c658613bd20  Release_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+c0ff46d5b60aac38dde5ffacfe83cc7db13a5dbef538745906c30b4e3dba244c  Release_out-cs-bim112_Flashstart_0x3000_2Ch_v1.21.bin
+9ae6f82e8a9f43c8960c4a2119e9e8a0570655cf6ad9b8dfafbda235edf8e720  Release_out-cs-bim112_Flashstart_0x3000_2Ch_wo_CS_v1.21.bin
+431e53365535342424463bb637f6a6013a2c4c96e5f19f345d416dcaf86c8256  Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin
+fd99a247987ddf823758fc41d705f2a423d24995cd8314e5d58d0208c110d1a2  Release_out-cs-bim112_Flashstart_0x3000_8Ch_wo_CS_v1.21.bin
