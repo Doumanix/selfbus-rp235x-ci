@@ -2,28 +2,28 @@
  "format": "lpc-check-pointer/1",
  "baselines": {
   "out8": {
-   "file": "out8-lpc-20261229-tlayer4-buffers.sha256",
-   "date": "2026-12-29",
-   "reason": "TLayer4 allocates its three send buffers as one block and frees it in the destructor; reverseCopy() in its own source file. All 24 images change (largest Flashstart image 25 744 of 48 640 B, 52.9 %), RAM unchanged.",
-   "previous": "out8-lpc-20261228-adc-divider.sha256"
+   "file": "out8-lpc-20261230-retry-counters.sha256",
+   "date": "2026-12-30",
+   "reason": "The bus counts NACK and BUSY repetitions separately. All 24 images change (Release -4 B, Debug +36 B; largest Flashstart image 25 740 of 48 640 B, 52.9 %), RAM unchanged.",
+   "previous": "out8-lpc-20261229-tlayer4-buffers.sha256"
   },
   "ft12": {
-   "file": "ft12-lpc-20261229-tlayer4-buffers.sha256",
-   "date": "2026-12-29",
-   "reason": "TLayer4 allocates its three send buffers as one block and frees it in the destructor. 12 740 of 61 440 B (-8 B), RAM unchanged.",
-   "previous": "ft12-lpc-20261228-restart-response.sha256"
+   "file": "ft12-lpc-20261230-retry-counters.sha256",
+   "date": "2026-12-30",
+   "reason": "The bus counts NACK and BUSY repetitions separately. 12 736 of 61 440 B (-4 B), RAM unchanged.",
+   "previous": "ft12-lpc-20261229-tlayer4-buffers.sha256"
   },
   "bootloader": {
-   "file": "bootloader-lpc-20261229-tlayer4-buffers.sha256",
-   "date": "2026-12-29",
-   "reason": "TLayer4 allocates its three send buffers as one block and frees it in the destructor; the smaller constructor pays for the destructor. Release 11 956 of 12 032 B (+-0 B, 76 B left; limit 0x2F00 of bootloader_combined.ld), RAM unchanged.",
-   "previous": "bootloader-lpc-20261228-restart-response.sha256"
+   "file": "bootloader-lpc-20261230-retry-counters.sha256",
+   "date": "2026-12-30",
+   "reason": "The bus counts NACK and BUSY repetitions separately. Release 11 952 of 12 032 B (-4 B, 80 B left; limit 0x2F00 of bootloader_combined.ld), RAM unchanged.",
+   "previous": "bootloader-lpc-20261229-tlayer4-buffers.sha256"
   },
   "bootloaderupdater": {
-   "file": "bootloader-lpc-20261229-tlayer4-buffers.sha256",
-   "date": "2026-12-29",
+   "file": "bootloader-lpc-20261230-retry-counters.sha256",
+   "date": "2026-12-30",
    "reason": "Same list as the bootloader (both images in one file).",
-   "previous": "bootloader-lpc-20261228-restart-response.sha256"
+   "previous": "bootloader-lpc-20261229-tlayer4-buffers.sha256"
   },
   "ram": {
    "file": "ram-lpc-20261227-out-cs.json",
@@ -32,10 +32,10 @@
    "previous": "ram-lpc-20261216-busvoltage-return.json"
   },
   "out-cs": {
-   "file": "out-cs-lpc-20261229-tlayer4-buffers.sha256",
-   "date": "2026-12-29",
-   "reason": "TLayer4 allocates its three send buffers as one block and frees it in the destructor; reverseCopy() in its own source file. All 12 images change, RAM unchanged. At Flashstart 0x3000 6Ch (out6-cs) uses 43 380 of 47 616 B (91.1 %, +8 B).",
-   "previous": "out-cs-lpc-20261229-property-description-index.sha256"
+   "file": "out-cs-lpc-20261230-retry-counters.sha256",
+   "date": "2026-12-30",
+   "reason": "The bus counts NACK and BUSY repetitions separately. All 12 images change (Release -4 B, Debug -16 B), RAM unchanged. At Flashstart 0x3000 6Ch (out6-cs) uses 43 376 of 47 616 B (91.1 %).",
+   "previous": "out-cs-lpc-20261229-tlayer4-buffers.sha256"
   }
  }
 }

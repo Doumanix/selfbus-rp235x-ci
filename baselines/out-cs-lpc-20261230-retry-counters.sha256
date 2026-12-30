@@ -1,0 +1,15 @@
+# out-cs-bim112 LPC1115: 12 BIN images (2Ch, 2Ch_wo_CS, 6Ch, 8Ch_wo_CS), Debug/Release and Release Flashstart 0x3000; SHA-256. Entry out-cs of baselines/aktuell.json from 2026-12-30.
+# Built 2026-12-30 with Arm GNU Toolchain 14.2.rel1 (preset arm), software-arm-lib d728bce4ff10531ee8abe512fb0aa4fb4a6a4dff, software-arm-incubation 079f5a2d4f83158ddb04448c4a778e24eaedd443.
+# Reason: The bus counts NACK and BUSY repetitions separately; all 12 images change (Release -4 B, Debug -16 B), RAM unchanged; largest Release image at Flashstart 0x3000: 6Ch, 43 376 of 47 616 B (91.1 %, -4 B, flash end 0xEA00) (before: out-cs-lpc-20261229-tlayer4-buffers.sha256).
+d17574af2a62d8710c55ee559305c5b5e6aea5d5fe315d2dc23a2cfbc4dd6ecb  Debug_out-cs-bim112_2Ch_v1.21.bin
+50de7fc994700de28de48e1e548e6bad34b4c0aaf579937bfe38e5e0917f1451  Debug_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+4a8bfdbbce26ef1f12e4d6ba09aa77f50498da6164abca78c8ad44935a8390a3  Debug_out-cs-bim112_6Ch_v1.21.bin
+19fd52aa7fadbba6ca30b60ff3a1151e34981e2dee448bf6155a3a70199be5b6  Debug_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+8b49f3d9439d7ecad10b30ea3915b66c01212072f6531bc5d887e92532e1db68  Release_out-cs-bim112_2Ch_v1.21.bin
+f8226377409987229409177dba914cd40ff297016e4f659455d966b7c734bc6b  Release_out-cs-bim112_2Ch_wo_CS_v1.21.bin
+c6a7baa8d728726be555f2336fb7fff3c825e8013da426656754d2f174e704ab  Release_out-cs-bim112_6Ch_v1.21.bin
+15de2e46f1cb49b824226ba7f5f0e1029d869426ca51ecb4e21a4af41ee930b0  Release_out-cs-bim112_8Ch_wo_CS_v1.21.bin
+716d623932685adde13bae52d6c27344f136709f2d0035027436fbbdab1a68b1  Release_out-cs-bim112_Flashstart_0x3000_2Ch_v1.21.bin
+5ea486ec51e5fa8daedf3a7f4d169d7632b911574c57c5b338f50680517cdbe8  Release_out-cs-bim112_Flashstart_0x3000_2Ch_wo_CS_v1.21.bin
+e2c30aa6bc7a8cf550cde1af5eed38a79a451322d60efc014094fa831bc2fae9  Release_out-cs-bim112_Flashstart_0x3000_6Ch_v1.21.bin
+e8c75bcd29e4bb6da731948c4551eec85cafe6788bca545b53aac735e0504e7c  Release_out-cs-bim112_Flashstart_0x3000_8Ch_wo_CS_v1.21.bin

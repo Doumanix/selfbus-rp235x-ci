@@ -1,0 +1,4 @@
+# ft12 (LPC1115, misc/ft12): Release image, SHA-256. Entry ft12 of baselines/aktuell.json from 2026-12-30.
+# Built 2026-12-30 with Arm GNU Toolchain 14.2.rel1 (toolchain file arm-none-eabi.cmake, Ninja Multi-Config, config Release), software-arm-lib d728bce4ff10531ee8abe512fb0aa4fb4a6a4dff, software-arm-incubation 079f5a2d4f83158ddb04448c4a778e24eaedd443.
+# Reason: The bus counts NACK and BUSY repetitions separately; 12 736 of 61 440 B (-4 B), RAM unchanged (before: ft12-lpc-20261229-tlayer4-buffers.sha256).
+0f4ed838cb488e73bff9fb1a9152fcc858b284448176651c84bf990ec841ca51  Release_ft12_arm.bin
