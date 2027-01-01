@@ -2,10 +2,10 @@
  "format": "lpc-check-pointer/1",
  "baselines": {
   "out8": {
-   "file": "out8-lpc-20261230-bus-hold.sha256",
-   "date": "2026-12-30",
-   "reason": "Bounds check of group object values (BCU 1, BCU 2), frames to 0000h only as T_Data_Broadcast, pause() and end() of a paused bus return at once. All 24 images change (largest Release Flashstart image 25 852 of 48 640 B, 53.1 %, +112 B; largest Debug image 58 040 of 60 928 B, 95.3 %, +344 B), RAM unchanged.",
-   "previous": "out8-lpc-20261230-retry-counters.sha256"
+   "file": "out8-lpc-20270101-coils-off.sha256",
+   "date": "2027-01-01",
+   "reason": "No relay output switches on after a bus voltage failure in the middle of a switching. The 12 images with BUSFAIL change (largest Release Flashstart image 25 904 of 48 640 B, 53.3 %, +52 B; largest Debug image 58 200 of 60 928 B, 95.5 %, +160 B), the other 12 are byte-identical.",
+   "previous": "out8-lpc-20261230-bus-hold.sha256"
   },
   "ft12": {
    "file": "ft12-lpc-20261230-bus-hold.sha256",
@@ -26,10 +26,10 @@
    "previous": "bootloader-lpc-20261230-retry-counters.sha256"
   },
   "ram": {
-   "file": "ram-lpc-20261227-out-cs.json",
-   "date": "2026-12-27",
-   "reason": "Adds the 12 out-cs-bim112 images (first baseline); out8 and ft12 unchanged.",
-   "previous": "ram-lpc-20261216-busvoltage-return.json"
+   "file": "ram-lpc-20270101-coils-off.json",
+   "date": "2027-01-01",
+   "reason": "The 12 out8 images with BUSFAIL +4 B static RAM; all others unchanged.",
+   "previous": "ram-lpc-20261227-out-cs.json"
   },
   "out-cs": {
    "file": "out-cs-lpc-20261230-bus-hold.sha256",
